@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học tiếng Trung HSK 1–5</title>
+<meta name="claude:search" content="Website học tiếng Trung theo giáo trình HSK 1 đến 5 bằng tiếng Việt. Lộ trình 106 bài, mỗi bài học trong 2 ngày (học từ mới bằng thẻ ghi nhớ, rồi ôn tập bằng quiz), có điểm danh hằng ngày với lịch và chuỗi ngày liên tục. Giao diện sáng, tông đỏ vàng, giống ứng dụng flashcard học ngoại ngữ.">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c8372d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#faf6ef; --card:#fff; --ink:#2a2420; --muted:#7b6f64; --line:#eadfd0;
+  --red:#c8372d; --red-d:#a42a22; --gold:#d9a441; --green:#2f8f5b; --blue:#2c6fa8;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1d1916;--card:#282320;--ink:#f1e9de;--muted:#a49687;--line:#3a332d;--red:#e0584d;--red-d:#c8372d;--gold:#e2b45a;--green:#4cb07b;--blue:#5a9fd4;--shadow:0 1px 2px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
+.hanzi{font-family:"Noto Serif SC","Songti SC","SimSun","Microsoft YaHei",serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo b{background:var(--red);color:#fff;border-radius:8px;padding:0 8px;font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--red);color:#fff}
+nav button:not(.on):hover{background:var(--line)}
+main{max-width:980px;margin:auto;padding:20px 16px 60px}
+h2{margin:0 0 12px;font-size:22px}
+h3{margin:0 0 8px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.muted{color:var(--muted)}
+.btn{border:0;background:var(--red);color:#fff;font:inherit;font-weight:600;padding:10px 18px;border-radius:10px;cursor:pointer}
+.btn:hover{background:var(--red-d)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--line)}
+.btn.green{background:var(--green)}
+.btn:disabled{opacity:.5;cursor:default}
+.stat{text-align:center}
+.stat .n{font-size:30px;font-weight:700;color:var(--red)}
+.stat .l{font-size:13px;color:var(--muted)}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .4s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--muted)}
+.tag.red{background:var(--red);color:#fff}.tag.green{background:var(--green);color:#fff}.tag.gold{background:var(--gold);color:#2a2420}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:7px 14px;border-radius:99px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lesson{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
+.lesson .t{font-weight:600}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;cursor:pointer;text-align:left;line-height:1.3}
+.chip:hover{border-color:var(--red)}
+.chip small{display:block;color:var(--muted)}
+.chip.done{background:var(--green);border-color:var(--green);color:#fff}.chip.done small{color:#e7fff0}
+.chip.today{border:2px solid var(--red)}
+.chip.late{border-color:var(--gold)}
+@media(max-width:560px){.lesson{grid-template-columns:1fr 1fr}.lesson .t{grid-column:1/-1}}
+/* flashcard */
+.fc{perspective:900px;max-width:440px;margin:0 auto}
+.fc-in{position:relative;height:240px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--card),var(--bg))}
+.big{font-size:68px;line-height:1.1}
+.py{font-size:22px;color:var(--red);font-weight:600}
+.vi{font-size:24px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.h{font-size:24px;width:30%}td.p{color:var(--red);font-weight:600}
+.icon{border:0;background:var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.icon:hover{background:var(--gold)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;font:inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.ok{border-color:var(--green);background:rgba(47,143,91,.14)}
+.opt.bad{border-color:var(--red);background:rgba(200,55,45,.12)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dh{text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.cal .d{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative}
+.cal .d.ck{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.cal .d.td{outline:2px solid var(--gold);outline-offset:1px}
+.cal .d.em{border:0}
+.cal .d.st::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.big-check{width:100%;padding:18px;font-size:18px}
+.flame{font-size:34px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:20;font-weight:600;box-shadow:var(--shadow)}
+input[type=date]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#tabbar{display:none}
+html{-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:640px){
+  body{font-size:15px;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  header nav{display:none}
+  .bar{padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+  main{padding:14px 12px 24px}
+  h2{font-size:20px}
+  .card{padding:14px;border-radius:12px}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  #tabbar button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:8px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+  #tabbar button span{font-size:22px;line-height:1.2}
+  #tabbar button.on{color:var(--red)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom));max-width:90vw;text-align:center}
+  .btn{padding:12px 16px}
+  .btn.big-check{padding:16px}
+  .icon{width:42px;height:42px;font-size:18px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 4px;scrollbar-width:none}
+  .tabs button{white-space:nowrap;flex:none}
+  .lesson{grid-template-columns:1fr 1fr;padding:12px}
+  .lesson>div:first-child{grid-column:1/-1}
+  .chip{padding:9px 10px;font-size:13px}
+  .fc-in{height:220px}
+  .big{font-size:60px}
+  .py{font-size:20px}.vi{font-size:20px}
+  td.h{font-size:22px;width:auto}
+  td{padding:9px 4px;font-size:14px}
+  td.p{font-size:14px}
+  .opt{padding:14px 14px;font-size:16px}
+  .cal{gap:4px}.cal .d{font-size:13px;border-radius:8px}
+  .stat .n{font-size:26px}
+  .row{gap:8px}
+  .logo{font-size:17px}
+}
+@media(max-width:380px){.g4{grid-template-columns:1fr 1fr}.big{font-size:52px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo" onclick="go('home')"><b>汉</b> Học tiếng Trung HSK</div>
+  <nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<nav id="tabbar"></nav>
+
+<script>
+/* ============ DỮ LIỆU: "chữ|pinyin|nghĩa;..." ============ */
+const RAW={
+1:[
+["Chào hỏi","你|nǐ|bạn;好|hǎo|tốt, khỏe;您|nín|ngài (kính ngữ);你们|nǐmen|các bạn;对不起|duìbuqǐ|xin lỗi;没关系|méi guānxi|không sao;再见|zàijiàn|tạm biệt;谢谢|xièxie|cảm ơn;不客气|bú kèqi|đừng khách sáo;请|qǐng|mời, xin"],
+["Đại từ & câu cơ bản","我|wǒ|tôi;他|tā|anh ấy;她|tā|cô ấy;们|men|(hậu tố số nhiều);是|shì|là;不|bù|không;吗|ma|…không? (nghi vấn);很|hěn|rất;也|yě|cũng;的|de|của"],
+["Giới thiệu tên, quốc tịch","叫|jiào|gọi là;什么|shénme|cái gì;名字|míngzi|tên;姓|xìng|họ;哪|nǎ|nào;国|guó|nước;人|rén|người;中国|Zhōngguó|Trung Quốc;美国|Měiguó|Mỹ;贵姓|guìxìng|quý danh"],
+["Trường lớp, bạn bè","老师|lǎoshī|giáo viên;汉语|Hànyǔ|tiếng Hán;学生|xuésheng|học sinh;学习|xuéxí|học;谁|shéi|ai;这|zhè|đây;那|nà|đó;爸爸|bàba|bố;妈妈|māma|mẹ;朋友|péngyou|bạn bè"],
+["Gia đình","女儿|nǚ'ér|con gái;儿子|érzi|con trai;家|jiā|nhà;几|jǐ|mấy;岁|suì|tuổi;今年|jīnnián|năm nay;多大|duō dà|bao nhiêu tuổi;有|yǒu|có;没有|méiyǒu|không có;口|kǒu|(lượng từ thành viên gia đình)"],
+["Số đếm","一|yī|một;二|èr|hai;三|sān|ba;四|sì|bốn;五|wǔ|năm;六|liù|sáu;七|qī|bảy;八|bā|tám;九|jiǔ|chín;十|shí|mười"],
+["Ngày tháng","今天|jīntiān|hôm nay;明天|míngtiān|ngày mai;昨天|zuótiān|hôm qua;号|hào|ngày (số);月|yuè|tháng;星期|xīngqī|tuần;年|nián|năm;生日|shēngrì|sinh nhật;去|qù|đi;吃|chī|ăn"],
+["Động từ thường dùng","会|huì|biết, có thể;说|shuō|nói;做|zuò|làm;写|xiě|viết;汉字|Hànzì|chữ Hán;读|dú|đọc;听|tīng|nghe;看|kàn|xem;书|shū|sách;菜|cài|món ăn"],
+["Ăn uống, mua sắm","想|xiǎng|muốn;喝|hē|uống;茶|chá|trà;米饭|mǐfàn|cơm;水果|shuǐguǒ|trái cây;苹果|píngguǒ|táo;买|mǎi|mua;个|gè|cái (lượng từ);杯子|bēizi|cái cốc;商店|shāngdiàn|cửa hàng"],
+["Nơi chốn, công việc","在|zài|ở;哪儿|nǎr|ở đâu;工作|gōngzuò|làm việc;医院|yīyuàn|bệnh viện;医生|yīshēng|bác sĩ;学校|xuéxiào|trường học;大学|dàxué|đại học;电脑|diànnǎo|máy tính;电视|diànshì|tivi;狗|gǒu|chó"],
+["Vị trí","能|néng|có thể;坐|zuò|ngồi;这儿|zhèr|ở đây;那儿|nàr|ở đó;桌子|zhuōzi|cái bàn;椅子|yǐzi|cái ghế;上|shàng|trên;下|xià|dưới;里|lǐ|trong;前面|qiánmian|phía trước"],
+["Thời gian trong ngày","现在|xiànzài|bây giờ;点|diǎn|giờ;分钟|fēnzhōng|phút;时候|shíhou|lúc;回|huí|về;中午|zhōngwǔ|buổi trưa;睡觉|shuìjiào|ngủ;电影|diànyǐng|phim;喜欢|xǐhuan|thích;爱|ài|yêu"],
+["Thời tiết, giao tiếp","天气|tiānqì|thời tiết;怎么样|zěnmeyàng|thế nào;热|rè|nóng;冷|lěng|lạnh;下雨|xiàyǔ|mưa;太|tài|quá;小姐|xiǎojiě|cô;先生|xiānsheng|ông, ngài;认识|rènshi|quen biết;高兴|gāoxìng|vui"],
+["Điện thoại & miêu tả","呢|ne|(trợ từ);喂|wèi|alô;打电话|dǎ diànhuà|gọi điện;漂亮|piàoliang|đẹp;大|dà|to;小|xiǎo|nhỏ;多|duō|nhiều;少|shǎo|ít;钱|qián|tiền;块|kuài|đồng (tệ)"],
+["Quần áo & di chuyển","衣服|yīfu|quần áo;了|le|(trợ từ hoàn thành);件|jiàn|chiếc (áo);开|kāi|mở, lái;出租车|chūzūchē|taxi;飞机|fēijī|máy bay;怎么|zěnme|thế nào;来|lái|đến;对|duì|đúng;都|dōu|đều"]
+],
+2:[
+["Ăn uống","咖啡|kāfēi|cà phê;啤酒|píjiǔ|bia;牛奶|niúnǎi|sữa;鸡蛋|jīdàn|trứng gà;面条|miàntiáo|mì sợi;羊肉|yángròu|thịt cừu;饭店|fàndiàn|nhà hàng;饿|è|đói;渴|kě|khát;好吃|hǎochī|ngon"],
+["Thời gian","时间|shíjiān|thời gian;晚上|wǎnshang|buổi tối;过|guò|qua, trải qua;已经|yǐjīng|đã;新|xīn|mới;旧|jiù|cũ;慢|màn|chậm;快|kuài|nhanh;等|děng|đợi;让|ràng|để, bảo"],
+["Giao thông","公共汽车|gōnggòng qìchē|xe buýt;自行车|zìxíngchē|xe đạp;路|lù|đường;走|zǒu|đi bộ;到|dào|đến;离|lí|cách;远|yuǎn|xa;近|jìn|gần;进|jìn|vào;出|chū|ra"],
+["Sức khỏe & nguyên nhân","身体|shēntǐ|cơ thể;生病|shēngbìng|bị bệnh;药|yào|thuốc;休息|xiūxi|nghỉ ngơi;告诉|gàosu|nói cho biết;手机|shǒujī|điện thoại;但是|dànshì|nhưng;因为|yīnwèi|bởi vì;所以|suǒyǐ|vì vậy;问题|wèntí|vấn đề"],
+["Học tập","教室|jiàoshì|lớp học;考试|kǎoshì|thi;题|tí|đề bài;课|kè|bài học;回答|huídá|trả lời;懂|dǒng|hiểu;为什么|wèishénme|tại sao;介绍|jièshào|giới thiệu;帮助|bāngzhù|giúp đỡ;准备|zhǔnbèi|chuẩn bị"],
+["Mua sắm","便宜|piányi|rẻ;贵|guì|đắt;卖|mài|bán;送|sòng|tặng;颜色|yánsè|màu sắc;白|bái|trắng;红|hóng|đỏ;手表|shǒubiǎo|đồng hồ đeo tay;鞋|xié|giày;东西|dōngxi|đồ vật"],
+["Thể thao & giải trí","运动|yùndòng|vận động;游泳|yóuyǒng|bơi;足球|zúqiú|bóng đá;跑步|pǎobù|chạy bộ;唱歌|chànggē|hát;跳舞|tiàowǔ|nhảy;旅游|lǚyóu|du lịch;玩|wán|chơi;比赛|bǐsài|thi đấu;觉得|juéde|cảm thấy"],
+["Gia đình","哥哥|gēge|anh trai;姐姐|jiějie|chị gái;弟弟|dìdi|em trai;妹妹|mèimei|em gái;丈夫|zhàngfu|chồng;妻子|qīzi|vợ;孩子|háizi|con;男|nán|nam;女|nǚ|nữ;生|shēng|sinh"],
+["Vị trí & địa điểm","旁边|pángbiān|bên cạnh;左边|zuǒbian|bên trái;右边|yòubian|bên phải;门|mén|cửa;窗户|chuānghu|cửa sổ;房间|fángjiān|phòng;宾馆|bīnguǎn|khách sạn;机场|jīchǎng|sân bay;公司|gōngsī|công ty;对面|duìmiàn|đối diện"],
+["Phó từ tần suất","每|měi|mỗi;经常|jīngcháng|thường xuyên;一起|yìqǐ|cùng nhau;一下|yíxià|một chút;先|xiān|trước;就|jiù|thì, liền;还|hái|vẫn còn;再|zài|lại (sau này);又|yòu|lại (đã xảy ra);次|cì|lần"],
+["So sánh","比|bǐ|hơn;更|gèng|càng;最|zuì|nhất;一样|yíyàng|giống nhau;长|cháng|dài;高|gāo|cao;忙|máng|bận;累|lèi|mệt;笑|xiào|cười;眼睛|yǎnjing|mắt"],
+["Động từ mở rộng","找|zhǎo|tìm;洗|xǐ|rửa;穿|chuān|mặc;知道|zhīdào|biết;可以|kěyǐ|có thể;希望|xīwàng|hy vọng;起床|qǐchuáng|thức dậy;错|cuò|sai;晚|wǎn|muộn;帮|bāng|giúp"],
+["Giới từ & liên từ","从|cóng|từ;向|xiàng|hướng tới;往|wǎng|về phía;对|duì|đối với;给|gěi|cho;跟|gēn|với;和|hé|và;为|wèi|vì;还是|háishi|hay là;或者|huòzhě|hoặc"],
+["Đồ vật & lượng từ","报纸|bàozhǐ|báo;票|piào|vé;照片|zhàopiàn|ảnh;事情|shìqing|sự việc;双|shuāng|đôi;瓶|píng|chai;外|wài|ngoài;正在|zhèngzài|đang;件|jiàn|cái (áo, việc);张|zhāng|tờ, tấm"],
+["Số lượng & mức độ","百|bǎi|trăm;第一|dì-yī|thứ nhất;两|liǎng|hai;半|bàn|một nửa;刻|kè|15 phút;公斤|gōngjīn|ki-lô-gam;米|mǐ|mét;一共|yígòng|tổng cộng;非常|fēicháng|rất, vô cùng;真|zhēn|thật"]
+],
+3:[
+["Kế hoạch cuối tuần","打算|dǎsuàn|dự định;周末|zhōumò|cuối tuần;参加|cānjiā|tham gia;活动|huódòng|hoạt động;爬山|páshān|leo núi;骑|qí|đạp, cưỡi;聚会|jùhuì|họp mặt;安排|ānpái|sắp xếp"],
+["Du lịch","旅行|lǚxíng|du lịch;护照|hùzhào|hộ chiếu;行李|xíngli|hành lý;地图|dìtú|bản đồ;导游|dǎoyóu|hướng dẫn viên;出发|chūfā|xuất phát;到达|dàodá|đến nơi;经过|jīngguò|đi qua"],
+["Sức khỏe","感冒|gǎnmào|cảm lạnh;发烧|fāshāo|sốt;咳嗽|késou|ho;疼|téng|đau;检查|jiǎnchá|kiểm tra;健康|jiànkāng|khỏe mạnh;锻炼|duànliàn|rèn luyện;注意|zhùyì|chú ý"],
+["Thời tiết & mùa","季节|jìjié|mùa;春|chūn|xuân;夏|xià|hạ;秋|qiū|thu;冬|dōng|đông;温度|wēndù|nhiệt độ;刮风|guāfēng|gió thổi;云|yún|mây"],
+["Cảm xúc","担心|dānxīn|lo lắng;着急|zháojí|sốt ruột;生气|shēngqì|tức giận;难过|nánguò|buồn;关心|guānxīn|quan tâm;害怕|hàipà|sợ;满意|mǎnyì|hài lòng;放心|fàngxīn|yên tâm"],
+["Mua sắm","价格|jiàgé|giá cả;商场|shāngchǎng|trung tâm thương mại;选择|xuǎnzé|lựa chọn;办法|bànfǎ|cách, biện pháp;可爱|kě'ài|đáng yêu;特别|tèbié|đặc biệt;合适|héshì|phù hợp;干净|gānjìng|sạch sẽ"],
+["Nhà cửa","厨房|chúfáng|nhà bếp;冰箱|bīngxiāng|tủ lạnh;空调|kōngtiáo|điều hòa;洗澡|xǐzǎo|tắm;楼|lóu|tòa nhà, tầng;搬|bān|chuyển;打扫|dǎsǎo|quét dọn;关|guān|đóng, tắt"],
+["Học tập","作业|zuòyè|bài tập;复习|fùxí|ôn tập;成绩|chéngjì|thành tích;努力|nǔlì|nỗ lực;聪明|cōngming|thông minh;简单|jiǎndān|đơn giản;容易|róngyì|dễ;认真|rènzhēn|nghiêm túc"],
+["Công việc","经理|jīnglǐ|giám đốc;同事|tóngshì|đồng nghiệp;会议|huìyì|cuộc họp;办公室|bàngōngshì|văn phòng;发|fā|gửi, phát;电子邮件|diànzǐ yóujiàn|email;习惯|xíguàn|thói quen;迟到|chídào|đến muộn"],
+["Giao thông","司机|sījī|tài xế;地铁|dìtiě|tàu điện ngầm;换|huàn|đổi;站|zhàn|trạm;警察|jǐngchá|cảnh sát;遇到|yùdào|gặp phải;其实|qíshí|thực ra;突然|tūrán|đột nhiên"],
+["Đồ ăn thức uống","饺子|jiǎozi|sủi cảo;蛋糕|dàngāo|bánh ngọt;饮料|yǐnliào|đồ uống;香蕉|xiāngjiāo|chuối;西瓜|xīguā|dưa hấu;筷子|kuàizi|đũa;饱|bǎo|no;甜|tián|ngọt"],
+["Sở thích","爱好|àihào|sở thích;画|huà|vẽ, tranh;音乐|yīnyuè|âm nhạc;故事|gùshi|câu chuyện;照相机|zhàoxiàngjī|máy ảnh;比赛|bǐsài|cuộc thi;发现|fāxiàn|phát hiện;同意|tóngyì|đồng ý"],
+["Giao tiếp","解释|jiěshì|giải thích;相信|xiāngxìn|tin tưởng;明白|míngbai|hiểu;放|fàng|đặt, để;借|jiè|mượn;还|huán|trả lại;帮忙|bāngmáng|giúp đỡ;愿意|yuànyì|bằng lòng"],
+["Thiên nhiên & động vật","熊猫|xióngmāo|gấu trúc;马|mǎ|ngựa;鸟|niǎo|chim;鱼|yú|cá;草|cǎo|cỏ;树|shù|cây;花|huā|hoa;太阳|tàiyáng|mặt trời"],
+["Câu đặc biệt","把|bǎ|(giới từ 把);被|bèi|bị;比较|bǐjiào|tương đối;终于|zhōngyú|cuối cùng;马上|mǎshàng|lập tức;一直|yìzhí|luôn;刚才|gāngcái|vừa nãy;当然|dāngrán|đương nhiên"],
+["Liên từ","虽然|suīrán|mặc dù;如果|rúguǒ|nếu;而且|érqiě|hơn nữa;不但|búdàn|không những;只|zhǐ|chỉ;才|cái|mới;从来|cónglái|từ trước đến nay;除了|chúle|ngoài ra"],
+["Thời gian","最近|zuìjìn|gần đây;以前|yǐqián|trước kia;以后|yǐhòu|sau này;过去|guòqù|quá khứ;小时|xiǎoshí|giờ đồng hồ;年轻|niánqīng|trẻ;一会儿|yíhuìr|một lát;新闻|xīnwén|tin tức"],
+["Đồ dùng & quần áo","词典|cídiǎn|từ điển;眼镜|yǎnjìng|kính mắt;伞|sǎn|ô;帽子|màozi|mũ;裤子|kùzi|quần;裙子|qúnzi|váy;箱子|xiāngzi|vali, hòm;手|shǒu|tay"],
+["Quốc gia & văn hóa","世界|shìjiè|thế giới;国家|guójiā|quốc gia;城市|chéngshì|thành phố;文化|wénhuà|văn hóa;历史|lìshǐ|lịch sử;经历|jīnglì|trải qua;爱情|àiqíng|tình yêu;春节|Chūnjié|Tết Nguyên đán"],
+["Mở rộng","关于|guānyú|về, liên quan;最后|zuìhòu|cuối cùng;其他|qítā|khác;必须|bìxū|phải;需要|xūyào|cần"]
+],
+4:[
+["Tính cách","性格|xìnggé|tính cách;幽默|yōumò|hài hước;骄傲|jiāo'ào|kiêu ngạo;诚实|chéngshí|thật thà;勇敢|yǒnggǎn|dũng cảm;热情|rèqíng|nhiệt tình"],
+["Công việc","简历|jiǎnlì|sơ yếu lý lịch;应聘|yìngpìn|ứng tuyển;经验|jīngyàn|kinh nghiệm;老板|lǎobǎn|ông chủ;辞职|cízhí|từ chức;职业|zhíyè|nghề nghiệp"],
+["Sức khỏe","减肥|jiǎnféi|giảm cân;睡眠|shuìmián|giấc ngủ;压力|yālì|áp lực;精神|jīngshén|tinh thần;受伤|shòushāng|bị thương;疲劳|píláo|mệt mỏi"],
+["Giáo dục","专业|zhuānyè|chuyên ngành;毕业|bìyè|tốt nghiệp;留学|liúxué|du học;申请|shēnqǐng|xin, nộp đơn;硕士|shuòshì|thạc sĩ;教育|jiàoyù|giáo dục"],
+["Mua sắm","打折|dǎzhé|giảm giá;信用卡|xìnyòngkǎ|thẻ tín dụng;购物|gòuwù|mua sắm;质量|zhìliàng|chất lượng;降价|jiàngjià|hạ giá;退|tuì|trả lại"],
+["Du lịch","景色|jǐngsè|phong cảnh;预订|yùdìng|đặt trước;签证|qiānzhèng|visa;游客|yóukè|du khách;自由|zìyóu|tự do;出差|chūchāi|đi công tác"],
+["Môi trường","环境|huánjìng|môi trường;污染|wūrǎn|ô nhiễm;保护|bǎohù|bảo vệ;浪费|làngfèi|lãng phí;节约|jiéyuē|tiết kiệm;空气|kōngqì|không khí"],
+["Công nghệ","网站|wǎngzhàn|trang web;密码|mìmǎ|mật khẩu;软件|ruǎnjiàn|phần mềm;下载|xiàzài|tải xuống;网络|wǎngluò|mạng;复印|fùyìn|photocopy"],
+["Quan hệ","关系|guānxi|quan hệ;结婚|jiéhūn|kết hôn;离婚|líhūn|ly hôn;邻居|línjū|hàng xóm;尊重|zūnzhòng|tôn trọng;吵架|chǎojià|cãi nhau"],
+["Ẩm thực","营养|yíngyǎng|dinh dưỡng;辣|là|cay;酸|suān|chua;咸|xián|mặn;味道|wèidao|mùi vị;菜单|càidān|thực đơn"],
+["Ý kiến","意见|yìjiàn|ý kiến;建议|jiànyì|đề nghị;批评|pīpíng|phê bình;表扬|biǎoyáng|khen;反对|fǎnduì|phản đối;支持|zhīchí|ủng hộ"],
+["Thời gian","按时|ànshí|đúng giờ;提前|tíqián|sớm hơn;推迟|tuīchí|hoãn;及时|jíshí|kịp thời;曾经|céngjīng|từng;当时|dāngshí|lúc đó"],
+["Giao thông","交通|jiāotōng|giao thông;堵车|dǔchē|kẹt xe;加油站|jiāyóuzhàn|cây xăng;遵守|zūnshǒu|tuân thủ;危险|wēixiǎn|nguy hiểm;安全|ānquán|an toàn"],
+["Cảm xúc","激动|jīdòng|xúc động;失望|shīwàng|thất vọng;后悔|hòuhuǐ|hối hận;害羞|hàixiū|ngại ngùng;羡慕|xiànmù|ngưỡng mộ;感动|gǎndòng|cảm động"],
+["Xã hội","社会|shèhuì|xã hội;人口|rénkǒu|dân số;农村|nóngcūn|nông thôn;发展|fāzhǎn|phát triển;经济|jīngjì|kinh tế;政府|zhèngfǔ|chính phủ"],
+["Truyền thông","报道|bàodào|đưa tin;广告|guǎnggào|quảng cáo;节目|jiémù|chương trình;观众|guānzhòng|khán giả;采访|cǎifǎng|phỏng vấn;记者|jìzhě|phóng viên"],
+["Nghệ thuật","艺术|yìshù|nghệ thuật;演员|yǎnyuán|diễn viên;表演|biǎoyǎn|biểu diễn;作者|zuòzhě|tác giả;小说|xiǎoshuō|tiểu thuyết;精彩|jīngcǎi|đặc sắc"],
+["Thành công","成功|chénggōng|thành công;失败|shībài|thất bại;机会|jīhuì|cơ hội;坚持|jiānchí|kiên trì;理想|lǐxiǎng|lý tưởng;骄傲|jiāo'ào|tự hào"],
+["Văn hóa","传统|chuántǒng|truyền thống;习惯|xíguàn|thói quen;礼貌|lǐmào|lịch sự;文章|wénzhāng|bài văn;例如|lìrú|ví dụ;普遍|pǔbiàn|phổ biến"],
+["Liên từ & ngữ pháp","并且|bìngqiě|hơn nữa;否则|fǒuzé|nếu không;即使|jíshǐ|cho dù;不仅|bùjǐn|không chỉ;既然|jìrán|đã… thì;总是|zǒngshì|luôn luôn"]
+],
+5:[
+["Tính cách","勤奋|qínfèn|chăm chỉ;谦虚|qiānxū|khiêm tốn;固执|gùzhí|cố chấp;乐观|lèguān|lạc quan;悲观|bēiguān|bi quan"],
+["Tâm lý","心理|xīnlǐ|tâm lý;情绪|qíngxù|cảm xúc;烦恼|fánnǎo|phiền não;自信|zìxìn|tự tin;耐心|nàixīn|kiên nhẫn"],
+["Công việc","业务|yèwù|nghiệp vụ;员工|yuángōng|nhân viên;招聘|zhāopìn|tuyển dụng;竞争|jìngzhēng|cạnh tranh;合同|hétong|hợp đồng"],
+["Tài chính","贷款|dàikuǎn|vay tiền;投资|tóuzī|đầu tư;利润|lìrùn|lợi nhuận;存款|cúnkuǎn|tiền gửi;账户|zhànghù|tài khoản"],
+["Mua bán","商品|shāngpǐn|hàng hóa;顾客|gùkè|khách hàng;促销|cùxiāo|khuyến mãi;售后|shòuhòu|hậu mãi;发票|fāpiào|hóa đơn"],
+["Giáo dục","教授|jiàoshòu|giáo sư;论文|lùnwén|luận văn;课程|kèchéng|khóa học;学历|xuélì|trình độ học vấn;培训|péixùn|đào tạo"],
+["Khoa học","科学|kēxué|khoa học;研究|yánjiū|nghiên cứu;实验|shíyàn|thí nghiệm;发明|fāmíng|phát minh;理论|lǐlùn|lý thuyết"],
+["Công nghệ","技术|jìshù|kỹ thuật;设备|shèbèi|thiết bị;系统|xìtǒng|hệ thống;功能|gōngnéng|chức năng;智能|zhìnéng|thông minh"],
+["Môi trường","资源|zīyuán|tài nguyên;气候|qìhòu|khí hậu;灾害|zāihài|thiên tai;生态|shēngtài|sinh thái;能源|néngyuán|năng lượng"],
+["Y tế","疾病|jíbìng|bệnh tật;治疗|zhìliáo|điều trị;症状|zhèngzhuàng|triệu chứng;康复|kāngfù|phục hồi;预防|yùfáng|phòng ngừa"],
+["Pháp luật","法律|fǎlǜ|pháp luật;规定|guīdìng|quy định;权利|quánlì|quyền lợi;义务|yìwù|nghĩa vụ;违反|wéifǎn|vi phạm"],
+["Xã hội","现象|xiànxiàng|hiện tượng;群众|qúnzhòng|quần chúng;福利|fúlì|phúc lợi;公平|gōngpíng|công bằng;责任|zérèn|trách nhiệm"],
+["Gia đình","家庭|jiātíng|gia đình;亲戚|qīnqi|họ hàng;养|yǎng|nuôi;孝顺|xiàoshùn|hiếu thảo;一辈子|yíbèizi|cả đời"],
+["Tình yêu, hôn nhân","恋爱|liàn'ài|yêu đương;婚姻|hūnyīn|hôn nhân;浪漫|làngmàn|lãng mạn;约会|yuēhuì|hẹn hò;拒绝|jùjué|từ chối"],
+["Giao tiếp","交流|jiāoliú|giao lưu;沟通|gōutōng|trao đổi;误会|wùhuì|hiểu lầm;道歉|dàoqiàn|xin lỗi;称呼|chēnghu|xưng hô"],
+["Văn hóa","传说|chuánshuō|truyền thuyết;节日|jiérì|lễ hội;风俗|fēngsú|phong tục;文明|wénmíng|văn minh;遗产|yíchǎn|di sản"],
+["Lịch sử","朝代|cháodài|triều đại;皇帝|huángdì|hoàng đế;战争|zhànzhēng|chiến tranh;古代|gǔdài|cổ đại;统一|tǒngyī|thống nhất"],
+["Nghệ thuật","作品|zuòpǐn|tác phẩm;创作|chuàngzuò|sáng tác;欣赏|xīnshǎng|thưởng thức;展览|zhǎnlǎn|triển lãm;风格|fēnggé|phong cách"],
+["Thể thao","冠军|guànjūn|quán quân;球迷|qiúmí|cổ động viên;对手|duìshǒu|đối thủ;裁判|cáipàn|trọng tài;训练|xùnliàn|huấn luyện"],
+["Truyền thông","媒体|méitǐ|truyền thông;评论|pínglùn|bình luận;传播|chuánbō|lan truyền;标题|biāotí|tiêu đề;事实|shìshí|sự thật"],
+["Du lịch","景点|jǐngdiǎn|điểm tham quan;游览|yóulǎn|tham quan;行程|xíngchéng|lịch trình;旅途|lǚtú|hành trình;纪念|jìniàn|kỷ niệm"],
+["Hàng không","乘客|chéngkè|hành khách;航班|hángbān|chuyến bay;延误|yánwu|chậm trễ;登机|dēngjī|lên máy bay;托运|tuōyùn|ký gửi"],
+["Nhà ở","装修|zhuāngxiū|trang trí nhà;租金|zūjīn|tiền thuê;房东|fángdōng|chủ nhà;物业|wùyè|quản lý tòa nhà;搬家|bānjiā|chuyển nhà"],
+["Thực phẩm","食物|shíwù|thức ăn;烹饪|pēngrèn|nấu nướng;口味|kǒuwèi|khẩu vị;饥饿|jī'è|đói;食品|shípǐn|thực phẩm"],
+["Quan điểm","态度|tàidù|thái độ;立场|lìchǎng|lập trường;观点|guāndiǎn|quan điểm;赞成|zànchéng|tán thành;怀疑|huáiyí|nghi ngờ"],
+["Nguyên nhân, kết quả","原因|yuányīn|nguyên nhân;结果|jiéguǒ|kết quả;因素|yīnsù|yếu tố;导致|dǎozhì|dẫn đến;影响|yǐngxiǎng|ảnh hưởng"],
+["Mục tiêu","目标|mùbiāo|mục tiêu;计划|jìhuà|kế hoạch;实现|shíxiàn|thực hiện;追求|zhuīqiú|theo đuổi;挑战|tiǎozhàn|thử thách"],
+["Trạng thái","稳定|wěndìng|ổn định;复杂|fùzá|phức tạp;普通|pǔtōng|bình thường;特殊|tèshū|đặc biệt;明显|míngxiǎn|rõ ràng"],
+["Hành động","改变|gǎibiàn|thay đổi;提高|tígāo|nâng cao;避免|bìmiǎn|tránh;控制|kòngzhì|kiểm soát;解决|jiějué|giải quyết"],
+["Phó từ","究竟|jiūjìng|rốt cuộc;立即|lìjí|lập tức;逐渐|zhújiàn|dần dần;始终|shǐzhōng|từ đầu đến cuối;偶尔|ǒu'ěr|thỉnh thoảng"],
+["Liên từ","尽管|jǐnguǎn|mặc dù;于是|yúshì|thế là;何况|hékuàng|huống hồ;以便|yǐbiàn|để;与其|yǔqí|thà… còn hơn"],
+["Bộ phận & phạm vi","部分|bùfen|bộ phận;整个|zhěnggè|toàn bộ;范围|fànwéi|phạm vi;内容|nèiróng|nội dung;程度|chéngdù|mức độ"],
+["Sự việc","情况|qíngkuàng|tình hình;现场|xiànchǎng|hiện trường;事故|shìgù|tai nạn;过程|guòchéng|quá trình;原则|yuánzé|nguyên tắc"],
+["Phẩm chất","品质|pǐnzhì|phẩm chất;道德|dàodé|đạo đức;勇气|yǒngqì|dũng khí;信任|xìnrèn|tin tưởng;诚恳|chéngkěn|chân thành"],
+["Cảm nhận","感受|gǎnshòu|cảm nhận;印象|yìnxiàng|ấn tượng;思考|sīkǎo|suy nghĩ;意识|yìshí|ý thức;怀念|huáiniàn|nhớ nhung"],
+["Tổng ôn & tương lai","总结|zǒngjié|tổng kết;回顾|huígù|nhìn lại;成就|chéngjiù|thành tựu;未来|wèilái|tương lai;继续|jìxù|tiếp tục"]
+]};
+
+/* ============ TỪ BỔ SUNG (gộp vào từng bài, tự bỏ từ trùng) ============ */
+const EXTRA={
+3:[
+"约|yuē|hẹn;邀请|yāoqǐng|mời;热闹|rènao|náo nhiệt;有趣|yǒuqù|thú vị;无聊|wúliáo|chán;放假|fàngjià|nghỉ lễ;决定|juédìng|quyết định",
+"国际|guójì|quốc tế;南|nán|nam;北|běi|bắc;东|dōng|đông;西|xī|tây;拿|ná|cầm;办|bàn|làm, xử lý",
+"瘦|shòu|gầy;嘴|zuǐ|miệng;脸|liǎn|mặt;腿|tuǐ|chân;头发|tóufa|tóc;耳朵|ěrduo|tai;舒服|shūfu|dễ chịu",
+"雪|xuě|tuyết;下雪|xiàxuě|tuyết rơi;晴|qíng|nắng;阴|yīn|âm u;凉快|liángkuai|mát mẻ;暖和|nuǎnhuo|ấm áp;度|dù|độ",
+"紧张|jǐnzhāng|căng thẳng;伤心|shāngxīn|đau lòng;哭|kū|khóc;骗|piàn|lừa;感谢|gǎnxiè|cảm ơn;生活|shēnghuó|cuộc sống;幸福|xìngfú|hạnh phúc",
+"超市|chāoshì|siêu thị;花|huā|tiêu (tiền);剩|shèng|còn lại;够|gòu|đủ;重|zhòng|nặng;轻|qīng|nhẹ;香|xiāng|thơm",
+"房子|fángzi|ngôi nhà;灯|dēng|đèn;客人|kèrén|khách;刷牙|shuāyá|đánh răng;洗手间|xǐshǒujiān|nhà vệ sinh;空|kōng|trống;黑|hēi|đen",
+"数学|shùxué|toán;句子|jùzi|câu;语法|yǔfǎ|ngữ pháp;页|yè|trang;班|bān|lớp;年级|niánjí|khối lớp;清楚|qīngchu|rõ ràng",
+"联系|liánxì|liên lạc;通知|tōngzhī|thông báo;重要|zhòngyào|quan trọng;准时|zhǔnshí|đúng giờ;用|yòng|dùng;只好|zhǐhǎo|đành phải;办公|bàngōng|làm việc văn phòng",
+"公里|gōnglǐ|ki-lô-mét;红绿灯|hónglǜdēng|đèn giao thông;离开|líkāi|rời khỏi;附近|fùjìn|gần đây;马路|mǎlù|đường phố;一边|yìbiān|vừa… vừa…;往往|wǎngwǎng|thường",
+"面包|miànbāo|bánh mì;糖|táng|đường;碗|wǎn|bát;盘子|pánzi|đĩa;刀|dāo|dao;冰|bīng|đá, lạnh;肉|ròu|thịt",
+"图书馆|túshūguǎn|thư viện;电影院|diànyǐngyuàn|rạp phim;有名|yǒumíng|nổi tiếng;舞|wǔ|múa;歌|gē|bài hát;钢琴|gāngqín|đàn piano;参观|cānguān|tham quan",
+"讲|jiǎng|kể, nói;问|wèn|hỏi;欢迎|huānyíng|hoan nghênh;祝|zhù|chúc;请假|qǐngjià|xin nghỉ;应该|yīnggāi|nên;可能|kěnéng|có thể",
+"山|shān|núi;河|hé|sông;海|hǎi|biển;月亮|yuèliang|mặt trăng;公园|gōngyuán|công viên;地球|dìqiú|trái đất;动物|dòngwù|động vật",
+"一定|yídìng|nhất định;最好|zuìhǎo|tốt nhất;以为|yǐwéi|tưởng rằng;别|bié|đừng;几乎|jīhū|hầu như;差不多|chàbuduō|gần như",
+"另外|lìngwài|ngoài ra;只要|zhǐyào|chỉ cần;可是|kěshì|nhưng;然后|ránhòu|sau đó;因此|yīncǐ|do đó;不管|bùguǎn|bất kể",
+"刚|gāng|vừa mới;久|jiǔ|lâu;段|duàn|đoạn;周|zhōu|tuần;突然|tūrán|đột nhiên;从前|cóngqián|ngày xưa;经常|jīngcháng|thường xuyên",
+"衬衫|chènshān|áo sơ mi;包|bāo|túi;钥匙|yàoshi|chìa khóa;本|běn|quyển;袜子|wàzi|tất;镜子|jìngzi|gương;自己|zìjǐ|bản thân",
+"方法|fāngfǎ|phương pháp;主要|zhǔyào|chủ yếu;特点|tèdiǎn|đặc điểm;民族|mínzú|dân tộc;留|liú|giữ lại;发生|fāshēng|xảy ra",
+"一般|yìbān|thông thường;成为|chéngwéi|trở thành;比如|bǐrú|ví dụ;只有|zhǐyǒu|chỉ có;条|tiáo|(lượng từ) con, sợi;极|jí|cực kỳ"
+],
+4:[
+"活泼|huópo|hoạt bát;善良|shànliáng|lương thiện;细心|xìxīn|cẩn thận;马虎|mǎhu|qua loa;内向|nèixiàng|hướng nội;大方|dàfang|hào phóng",
+"负责|fùzé|phụ trách;收入|shōurù|thu nhập;加班|jiābān|làm thêm giờ;合作|hézuò|hợp tác;业余|yèyú|ngoài giờ;任务|rènwu|nhiệm vụ",
+"消化|xiāohuà|tiêu hóa;缺少|quēshǎo|thiếu;恢复|huīfù|hồi phục;打针|dǎzhēn|tiêm;咳嗽|késou|ho;胖|pàng|béo",
+"大学生|dàxuéshēng|sinh viên;知识|zhīshi|kiến thức;课程|kèchéng|khóa học;成绩|chéngjì|thành tích;文化|wénhuà|văn hóa;论文|lùnwén|luận văn",
+"价格|jiàgé|giá;商品|shāngpǐn|hàng hóa;付款|fùkuǎn|thanh toán;现金|xiànjīn|tiền mặt;优惠|yōuhuì|ưu đãi;收据|shōujù|biên lai",
+"导游|dǎoyóu|hướng dẫn viên;景点|jǐngdiǎn|điểm tham quan;行李|xíngli|hành lý;出发|chūfā|xuất phát;度假|dùjià|nghỉ dưỡng;参观|cānguān|tham quan",
+"气候|qìhòu|khí hậu;自然|zìrán|thiên nhiên;地球|dìqiú|trái đất;垃圾|lājī|rác;可惜|kěxī|đáng tiếc;植物|zhíwù|thực vật",
+"电子|diànzǐ|điện tử;发送|fāsòng|gửi;网址|wǎngzhǐ|địa chỉ web;键盘|jiànpán|bàn phím;联系|liánxì|liên lạc;更新|gēngxīn|cập nhật",
+"感情|gǎnqíng|tình cảm;恋爱|liàn'ài|yêu đương;误会|wùhuì|hiểu lầm;道歉|dàoqiàn|xin lỗi;原谅|yuánliàng|tha thứ;理解|lǐjiě|thấu hiểu",
+"饮食|yǐnshí|ăn uống;煮|zhǔ|nấu;炒|chǎo|xào;烤|kǎo|nướng;新鲜|xīnxiān|tươi;食品|shípǐn|thực phẩm",
+"观点|guāndiǎn|quan điểm;同意|tóngyì|đồng ý;讨论|tǎolùn|thảo luận;争论|zhēnglùn|tranh luận;说服|shuōfú|thuyết phục;理由|lǐyóu|lý do",
+"过程|guòchéng|quá trình;结束|jiéshù|kết thúc;开始|kāishǐ|bắt đầu;耽误|dānwu|làm lỡ;临时|línshí|tạm thời;抓紧|zhuājǐn|nắm chặt (thời gian)",
+"乘坐|chéngzuò|đi (phương tiện);拥挤|yōngjǐ|chen chúc;违反|wéifǎn|vi phạm;驾驶|jiàshǐ|lái xe;事故|shìgù|tai nạn;速度|sùdù|tốc độ",
+"尴尬|gāngà|ngượng;郁闷|yùmèn|buồn bực;满足|mǎnzú|thỏa mãn;冷静|lěngjìng|bình tĩnh;耐心|nàixīn|kiên nhẫn;放松|fàngsōng|thư giãn",
+"社区|shèqū|khu dân cư;居民|jūmín|cư dân;贫穷|pínqióng|nghèo;富|fù|giàu;距离|jùlí|khoảng cách;现代|xiàndài|hiện đại",
+"新闻|xīnwén|tin tức;网络|wǎngluò|mạng;杂志|zázhì|tạp chí;信息|xìnxī|thông tin;文字|wénzì|văn tự;标题|biāotí|tiêu đề",
+"导演|dǎoyǎn|đạo diễn;舞台|wǔtái|sân khấu;音乐会|yīnyuèhuì|buổi hòa nhạc;画家|huàjiā|họa sĩ;欣赏|xīnshǎng|thưởng thức;创造|chuàngzào|sáng tạo",
+"经历|jīnglì|trải qua;勇气|yǒngqì|dũng khí;信心|xìnxīn|lòng tin;抱怨|bàoyuàn|than phiền;克服|kèfú|khắc phục;收获|shōuhuò|thu hoạch",
+"春节|Chūnjié|Tết;风俗|fēngsú|phong tục;民族|mínzú|dân tộc;文明|wénmíng|văn minh;符合|fúhé|phù hợp;适应|shìyìng|thích nghi",
+"随着|suízhe|cùng với;根据|gēnjù|căn cứ;关于|guānyú|về;对于|duìyú|đối với;至少|zhìshǎo|ít nhất;甚至|shènzhì|thậm chí"
+],
+5:[
+"自私|zìsī|ích kỷ;慷慨|kāngkǎi|hào phóng;可靠|kěkào|đáng tin;懒|lǎn|lười;严肃|yánsù|nghiêm túc",
+"压抑|yāyì|kìm nén;自卑|zìbēi|tự ti;冲动|chōngdòng|bốc đồng;内疚|nèijiù|áy náy;敏感|mǐngǎn|nhạy cảm",
+"职务|zhíwù|chức vụ;老板|lǎobǎn|ông chủ;待遇|dàiyù|đãi ngộ;福利|fúlì|phúc lợi;晋升|jìnshēng|thăng tiến",
+"利息|lìxī|lãi suất;股票|gǔpiào|cổ phiếu;汇率|huìlǜ|tỷ giá;破产|pòchǎn|phá sản;赚|zhuàn|kiếm tiền",
+"品牌|pǐnpái|thương hiệu;退货|tuìhuò|trả hàng;零售|língshòu|bán lẻ;批发|pīfā|bán sỉ;库存|kùcún|tồn kho",
+"校园|xiàoyuán|khuôn viên trường;奖学金|jiǎngxuéjīn|học bổng;导师|dǎoshī|giáo viên hướng dẫn;文凭|wénpíng|bằng cấp;录取|lùqǔ|trúng tuyển",
+"假设|jiǎshè|giả thuyết;分析|fēnxī|phân tích;证明|zhèngmíng|chứng minh;探索|tànsuǒ|khám phá;数据|shùjù|dữ liệu",
+"软件|ruǎnjiàn|phần mềm;人工|réngōng|nhân tạo;创新|chuàngxīn|đổi mới;网络|wǎngluò|mạng;升级|shēngjí|nâng cấp",
+"污染|wūrǎn|ô nhiễm;保护|bǎohù|bảo vệ;濒临|bīnlín|cận kề;森林|sēnlín|rừng;循环|xúnhuán|tuần hoàn",
+"医疗|yīliáo|y tế;手术|shǒushù|phẫu thuật;细菌|xìjūn|vi khuẩn;免疫|miǎnyì|miễn dịch;诊断|zhěnduàn|chẩn đoán",
+"法院|fǎyuàn|tòa án;律师|lǜshī|luật sư;犯罪|fànzuì|phạm tội;证据|zhèngjù|bằng chứng;判断|pànduàn|phán đoán",
+"贫富|pínfù|giàu nghèo;失业|shīyè|thất nghiệp;就业|jiùyè|việc làm;弱势|ruòshì|yếu thế;地位|dìwèi|địa vị",
+"祖先|zǔxiān|tổ tiên;后代|hòudài|hậu thế;抚养|fǔyǎng|nuôi dưỡng;赡养|shànyǎng|phụng dưỡng;代沟|dàigōu|khoảng cách thế hệ",
+"求婚|qiúhūn|cầu hôn;单身|dānshēn|độc thân;分手|fēnshǒu|chia tay;嫉妒|jídù|ghen tị;陪伴|péibàn|đồng hành",
+"倾听|qīngtīng|lắng nghe;表达|biǎodá|biểu đạt;争吵|zhēngchǎo|cãi vã;协调|xiétiáo|điều hòa;宽容|kuānróng|khoan dung",
+"祭祀|jìsì|cúng tế;庙|miào|miếu;民间|mínjiān|dân gian;神话|shénhuà|thần thoại;象征|xiàngzhēng|biểu tượng",
+"王朝|wángcháo|vương triều;革命|gémìng|cách mạng;帝国|dìguó|đế quốc;胜利|shènglì|chiến thắng;和平|hépíng|hòa bình",
+"雕塑|diāosù|điêu khắc;绘画|huìhuà|hội họa;诗|shī|thơ;灵感|línggǎn|cảm hứng;收藏|shōucáng|sưu tầm",
+"奥运会|Àoyùnhuì|Thế vận hội;运动员|yùndòngyuán|vận động viên;决赛|juésài|chung kết;淘汰|táotài|loại bỏ;纪录|jìlù|kỷ lục",
+"报社|bàoshè|tòa soạn;头条|tóutiáo|tin nổi bật;谣言|yáoyán|tin đồn;曝光|bàoguāng|phơi bày;转播|zhuǎnbō|truyền hình",
+"导航|dǎoháng|dẫn đường;名胜|míngshèng|danh thắng;古迹|gǔjì|di tích;背包|bèibāo|ba lô;探险|tànxiǎn|thám hiểm",
+"机舱|jīcāng|khoang máy bay;起飞|qǐfēi|cất cánh;降落|jiàngluò|hạ cánh;候机|hòujī|chờ bay;海关|hǎiguān|hải quan",
+"租赁|zūlìn|thuê;押金|yājīn|tiền đặt cọc;家具|jiājù|đồ nội thất;邻里|línlǐ|hàng xóm;小区|xiǎoqū|khu chung cư",
+"美味|měiwèi|ngon;饥饿|jī'è|đói;调料|tiáoliào|gia vị;发酵|fājiào|lên men;营养|yíngyǎng|dinh dưỡng",
+"偏见|piānjiàn|định kiến;主张|zhǔzhāng|chủ trương;反驳|fǎnbó|phản bác;质疑|zhìyí|nghi vấn;坚决|jiānjué|kiên quyết",
+"后果|hòuguǒ|hậu quả;根源|gēnyuán|gốc rễ;造成|zàochéng|gây ra;促进|cùjìn|thúc đẩy;关键|guānjiàn|then chốt",
+"志愿|zhìyuàn|tình nguyện;奋斗|fèndòu|phấn đấu;理想|lǐxiǎng|lý tưởng;梦想|mèngxiǎng|ước mơ;坚持|jiānchí|kiên trì",
+"稳妥|wěntuǒ|thỏa đáng;单纯|dānchún|đơn thuần;严重|yánzhòng|nghiêm trọng;优秀|yōuxiù|ưu tú;极端|jíduān|cực đoan",
+"促使|cùshǐ|thúc đẩy;转变|zhuǎnbiàn|chuyển biến;缩小|suōxiǎo|thu nhỏ;扩大|kuòdà|mở rộng;推广|tuīguǎng|phổ biến",
+"几乎|jīhū|hầu như;从而|cóng'ér|do đó;毕竟|bìjìng|dù sao;难免|nánmiǎn|khó tránh;未必|wèibì|chưa chắc",
+"固然|gùrán|đành rằng;然而|rán'ér|tuy nhiên;因而|yīn'ér|vì thế;凡是|fánshì|hễ là;以免|yǐmiǎn|để khỏi",
+"总共|zǒnggòng|tổng cộng;大约|dàyuē|khoảng chừng;局部|júbù|cục bộ;各自|gèzì|mỗi người;全面|quánmiàn|toàn diện",
+"现实|xiànshí|thực tế;意外|yìwài|bất ngờ;灾难|zāinàn|tai họa;紧急|jǐnjí|khẩn cấp;处理|chǔlǐ|xử lý",
+"公正|gōngzhèng|công bằng;廉洁|liánjié|liêm khiết;诚信|chéngxìn|thành tín;尊严|zūnyán|tôn nghiêm;善意|shànyì|thiện ý",
+"回忆|huíyì|hồi tưởng;情感|qínggǎn|tình cảm;领悟|lǐngwù|lĩnh hội;体会|tǐhuì|thể nghiệm;感慨|gǎnkǎi|cảm khái",
+"展望|zhǎnwàng|triển vọng;期待|qīdài|mong đợi;珍惜|zhēnxī|trân trọng;收获|shōuhuò|thu hoạch;勇往直前|yǒngwǎngzhíqián|dũng cảm tiến lên"
+]};
+
+/* ============ XÂY DỮ LIỆU ============ */
+const LESSONS=[];
+const seen=new Set();
+for(const lv of [1,2,3,4,5]){
+  RAW[lv].forEach(([title,w],i)=>{
+    w.split(';').forEach(s=>seen.add(s.split('|')[0]));
+  });
+}
+const seenExtra=new Set();
+for(const lv of [1,2,3,4,5]){
+  RAW[lv].forEach(([title,w],i)=>{
+    const ex=((EXTRA[lv]||[])[i]||'').split(';').filter(s=>{const h=s.split('|')[0];if(!h||seen.has(h)||seenExtra.has(h))return false;seenExtra.add(h);return true});
+    w=w+(ex.length?';'+ex.join(';'):'');
+    const words=w.split(';').map(s=>s.split('|')).filter(a=>a[1]!=='—').map(([h,p,v])=>({h,p,v}));
+    LESSONS.push({lv,n:i+1,title,words,idx:LESSONS.length});
+  });
+}
+const TOTAL_DAYS=LESSONS.length*2;
+const LV_COLORS={1:'#2f8f5b',2:'#2c6fa8',3:'#d9a441',4:'#c8372d',5:'#7a4fa0'};
+
+/* ============ TRẠNG THÁI ============ */
+const KEY='hsk_learn_v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+S=S||{start:null,checkins:{},done:{},known:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let V={page:'home',lv:1,lesson:0,part:0,calY:null,calM:null,card:0,flip:false,quiz:null};
+
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>fmt(new Date());
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const fmtVN=s=>{const d=parse(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
+const dayInfo=d=>({lesson:Math.floor((d-1)/2),part:(d-1)%2}); // d: 1..TOTAL
+const dayOf=(li,p)=>li*2+p+1;
+const isDone=(li,p)=>!!S.done[li+'-'+p];
+const dateOfDay=d=>S.start?addDays(S.start,d-1):null;
+const curDay=()=>S.start?diffDays(S.start,today())+1:0;
+const doneCount=()=>Object.keys(S.done).length;
+function streak(){
+  let t=today(),n=0;
+  if(!S.checkins[t])t=addDays(t,-1);
+  while(S.checkins[t]){n++;t=addDays(t,-1)}
+  return n;
+}
+function bestStreak(){
+  const ks=Object.keys(S.checkins).sort();let b=0,c=0,prev=null;
+  for(const k of ks){c=(prev&&diffDays(prev,k)===1)?c+1:1;b=Math.max(b,c);prev=k}
+  return b;
+}
+function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function speak(t){
+  if(!('speechSynthesis' in window))return toast('Trình duyệt không hỗ trợ phát âm');
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;
+  const v=speechSynthesis.getVoices().find(v=>/zh/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function go(p,extra){Object.assign(V,{page:p},extra||{});render();scrollTo(0,0)}
+
+/* ============ RENDER ============ */
+function render(){
+  const nav=[['home','Hôm nay'],['road','Lộ trình'],['checkin','Điểm danh']];
+  document.getElementById('nav').innerHTML=nav.map(([k,l])=>`<button class="${V.page===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+  const ic={home:'🏠',road:'🗺️',checkin:'📅'},act=V.page==='lesson'?'road':V.page;
+  document.getElementById('tabbar').innerHTML=nav.map(([k,l])=>`<button class="${act===k?'on':''}" onclick="go('${k}')"><span>${ic[k]}</span>${l}</button>`).join('');
+  const el=document.getElementById('app');
+  el.innerHTML=({home:pHome,road:pRoad,checkin:pCheckin,lesson:pLesson})[V.page]();
+  if(V.page==='lesson')after();
+}
+
+function pHome(){
+  if(!S.start){
+    return `<div class="card" style="text-align:center;padding:36px 20px">
+      <div class="big hanzi" style="color:var(--red)">学汉语</div>
+      <h2 style="margin-top:12px">Lộ trình HSK 1 → 5 trong ${TOTAL_DAYS} ngày</h2>
+      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới &nbsp;·&nbsp; <b>Ngày 2</b> ôn tập & làm quiz.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <label>Ngày bắt đầu: <input type="date" id="sd" value="${today()}"></label>
+        <button class="btn" onclick="startPlan()">Bắt đầu học</button>
+      </div></div>`;
+  }
+  const d=curDay(),tot=TOTAL_DAYS;
+  const checked=!!S.checkins[today()];
+  let todayCard;
+  if(d<1){todayCard=`<h3>Lộ trình bắt đầu ngày ${fmtVN(S.start)}</h3><p class="muted">Bạn đã đặt ngày bắt đầu trong tương lai. Có thể học trước ở mục Lộ trình.</p>`}
+  else if(d>tot){todayCard=`<h3>🎉 Bạn đã đi hết lộ trình ${tot} ngày!</h3><p class="muted">Có thể ôn lại bất kỳ bài nào ở mục Lộ trình.</p>`}
+  else{
+    const {lesson,part}=dayInfo(d),L=LESSONS[lesson];
+    todayCard=`<div class="row"><span class="tag red">Ngày ${d}/${tot}</span><span class="tag" style="background:${LV_COLORS[L.lv]};color:#fff">HSK ${L.lv}</span><span class="tag">Bài ${L.n}</span></div>
+      <h3 style="margin-top:10px;font-size:22px">${L.title}</h3>
+      <p class="muted" style="margin:0 0 12px">${part===0?'Hôm nay: học từ mới ('+L.words.length+' từ)':'Hôm nay: ôn tập & làm quiz'}</p>
+      <div class="row">${L.words.slice(0,6).map(w=>`<span class="hanzi" style="font-size:22px">${w.h}</span>`).join(' ')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn" onclick="openLesson(${lesson},${part})">${isDone(lesson,part)?'Học lại':'Học ngay'} →</button>
+      ${isDone(lesson,part)?'<span class="tag green">Đã hoàn thành</span>':''}</div>`;
+  }
+  const pct=Math.round(doneCount()/tot*100);
+  return `<div class="grid g2">
+    <div class="card">${todayCard}</div>
+    <div class="card">
+      <h3>Điểm danh hôm nay</h3>
+      <div class="row" style="margin-bottom:12px"><span class="flame">🔥</span><div><b style="font-size:24px">${streak()}</b> <span class="muted">ngày liên tục</span></div></div>
+      <button class="btn big-check ${checked?'green':''}" ${checked?'disabled':''} onclick="doCheckin()">${checked?'✓ Đã điểm danh hôm nay':'Điểm danh ngay'}</button>
+    </div></div>
+  <div class="card" style="margin-top:14px">
+    <div class="row"><h3 style="margin:0">Tiến độ tổng</h3><span class="sp"></span><span class="muted">${doneCount()}/${tot} ngày học · ${pct}%</span></div>
+    <div class="prog" style="margin:10px 0 16px"><i style="width:${pct}%"></i></div>
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[1,2,3,4,5].map(lv=>{
+      const ls=LESSONS.filter(l=>l.lv===lv),dn=ls.reduce((a,l)=>a+isDone(l.idx,0)+isDone(l.idx,1),0),p=Math.round(dn/(ls.length*2)*100);
+      return `<div style="cursor:pointer" onclick="go('road',{lv:${lv}})"><div class="row"><b>HSK ${lv}</b><span class="sp"></span><span class="muted" style="font-size:13px">${ls.length} bài</span></div><div class="prog" style="margin-top:6px"><i style="width:${p}%;background:${LV_COLORS[lv]}"></i></div></div>`}).join('')}</div>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    <div class="card stat"><div class="n">${Object.keys(S.checkins).length}</div><div class="l">Ngày đã điểm danh</div></div>
+    <div class="card stat"><div class="n">${bestStreak()}</div><div class="l">Chuỗi dài nhất</div></div>
+    <div class="card stat"><div class="n">${Object.keys(S.known).length}</div><div class="l">Từ đã thuộc</div></div>
+    <div class="card stat"><div class="n">${LESSONS.reduce((a,l)=>a+l.words.length,0)}</div><div class="l">Tổng số từ</div></div>
+  </div>`;
+}
+
+function pRoad(){
+  const d=curDay();
+  const tabs=[1,2,3,4,5].map(lv=>`<button class="${V.lv===lv?'on':''}" onclick="go('road',{lv:${lv}})">HSK ${lv}</button>`).join('');
+  const list=LESSONS.filter(l=>l.lv===V.lv).map(L=>{
+    const chips=[0,1].map(p=>{
+      const dd=dayOf(L.idx,p),dt=dateOfDay(dd);
+      const cls=isDone(L.idx,p)?'done':(d===dd?'today':(d>dd?'late':''));
+      return `<button class="chip ${cls}" onclick="openLesson(${L.idx},${p})">Ngày ${dd}: ${p?'Luyện tập':'Từ mới'}<small>${dt?fmtVN(dt):''}${cls==='today'?' · hôm nay':cls==='late'?' · chưa học':''}${cls==='done'?' · ✓':''}</small></button>`}).join('');
+    return `<div class="lesson"><div><div class="t">Bài ${L.n}: ${L.title}</div><div class="muted hanzi" style="font-size:14px">${L.words.slice(0,5).map(w=>w.h).join(' · ')}</div></div>${chips}</div>`}).join('');
+  return `<h2>Lộ trình ${TOTAL_DAYS} ngày <span class="muted" style="font-size:15px;font-weight:400">· 2 ngày / bài</span></h2><div class="tabs">${tabs}</div>${list}`;
+}
+
+function pLesson(){
+  const L=LESSONS[V.lesson],dd=dayOf(V.lesson,V.part);
+  const head=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="go('road',{lv:${L.lv}})">← Lộ trình</button><span class="sp"></span>
+    <span class="tag" style="background:${LV_COLORS[L.lv]};color:#fff">HSK ${L.lv} · Bài ${L.n}</span></div>
+    <h2>${L.title}</h2>
+    <div class="tabs"><button class="${V.part===0?'on':''}" onclick="go('lesson',{part:0,quiz:null})">Ngày ${dayOf(V.lesson,0)} · Học từ mới ${isDone(V.lesson,0)?'✓':''}</button>
+    <button class="${V.part===1?'on':''}" onclick="go('lesson',{part:1,quiz:null})">Ngày ${dayOf(V.lesson,1)} · Luyện tập ${isDone(V.lesson,1)?'✓':''}</button></div>`;
+  return head+(V.part===0?learnHTML(L):quizHTML(L));
+}
+function learnHTML(L){
+  const w=L.words[V.card],last=V.card===L.words.length-1;
+  return `<div class="card" style="margin-bottom:14px">
+    <div class="fc ${V.flip?'flip':''}" onclick="V.flip=!V.flip;document.querySelector('.fc').classList.toggle('flip')"><div class="fc-in">
+      <div class="face"><div class="big hanzi">${w.h}</div><div class="muted" style="margin-top:8px">Bấm để lật thẻ</div></div>
+      <div class="face back"><div class="py">${w.p}</div><div class="vi">${w.v}</div><div class="hanzi" style="font-size:30px;margin-top:6px">${w.h}</div></div>
+    </div></div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn ghost" ${V.card===0?'disabled':''} onclick="V.card--;V.flip=false;render()">←</button>
+      <button class="icon" title="Nghe" onclick="speak('${w.h}')">🔊</button>
+      <button class="btn ghost" onclick="toggleKnown('${w.h}')">${S.known[w.h]?'✓ Đã thuộc':'Đánh dấu đã thuộc'}</button>
+      <button class="btn ghost" ${last?'disabled':''} onclick="V.card++;V.flip=false;render()">→</button>
+    </div>
+    <div class="muted" style="text-align:center;margin-top:8px;font-size:13px">${V.card+1} / ${L.words.length}</div>
+  </div>
+  <div class="card"><h3>Danh sách từ</h3><table>${L.words.map(x=>`<tr><td class="h hanzi">${x.h}</td><td class="p">${x.p}</td><td>${x.v}</td><td style="width:44px"><button class="icon" onclick="speak('${x.h}')">🔊</button></td></tr>`).join('')}</table>
+  <div style="margin-top:16px">${isDone(V.lesson,0)?'<span class="tag green">Đã hoàn thành ngày học này</span>':`<button class="btn green" onclick="complete(${V.lesson},0)">Hoàn thành ngày học từ mới</button>`}</div></div>`;
+}
+function after(){ if(V.part===0)return; }
+
+/* ---- Quiz ---- */
+function makeQuiz(L){
+  const prev=LESSONS[L.idx-1];
+  let pool=[...L.words];
+  if(prev)pool=pool.concat(shuffle(prev.words).slice(0,3));
+  const qs=shuffle(pool).slice(0,10);
+  const all=LESSONS.filter(x=>x.lv===L.lv).flatMap(x=>x.words);
+  return {qs:qs.map((w,i)=>{
+    const type=i%3; // 0: hanzi->nghĩa, 1: nghĩa->hanzi, 2: nghe->hanzi
+    const wrong=shuffle(all.filter(x=>x.h!==w.h)).slice(0,3);
+    const opts=shuffle([w,...wrong]);
+    return {w,type,opts};
+  }),i:0,score:0,answered:null};
+}
+function quizHTML(L){
+  if(!V.quiz){
+    return `<div class="card" style="text-align:center;padding:30px">
+      <div style="font-size:42px">📝</div><h3>Ôn tập & kiểm tra</h3>
+      <p class="muted">10 câu hỏi từ bài này (kèm vài từ bài trước). Đạt từ 70% là hoàn thành ngày luyện tập.</p>
+      <button class="btn" onclick="V.quiz=makeQuiz(LESSONS[V.lesson]);render()">Bắt đầu làm bài</button>
+      ${isDone(V.lesson,1)?'<p><span class="tag green">Đã hoàn thành</span></p>':''}</div>`;
+  }
+  const Q=V.quiz;
+  if(Q.i>=Q.qs.length){
+    const pct=Math.round(Q.score/Q.qs.length*100),pass=pct>=70;
+    if(pass&&!isDone(V.lesson,1)){S.done[V.lesson+'-1']=true;save()}
+    return `<div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">${pass?'🎉':'💪'}</div>
+      <h3>${Q.score}/${Q.qs.length} câu đúng (${pct}%)</h3>
+      <p class="muted">${pass?'Chúc mừng! Bạn đã hoàn thành ngày luyện tập.':'Chưa đạt 70%. Ôn lại từ mới và thử lại nhé.'}</p>
+      <div class="row" style="justify-content:center"><button class="btn" onclick="V.quiz=makeQuiz(LESSONS[V.lesson]);render()">Làm lại</button>
+      <button class="btn ghost" onclick="go('lesson',{part:0,quiz:null})">Xem lại từ mới</button></div></div>`;
+  }
+  const q=Q.qs[Q.i],a=Q.answered;
+  let prompt;
+  if(q.type===0)prompt=`<div class="muted">Nghĩa của từ này là gì?</div><div class="big hanzi">${q.w.h}</div><div class="py">${q.w.p}</div>`;
+  else if(q.type===1)prompt=`<div class="muted">Chọn chữ Hán đúng cho nghĩa:</div><div class="vi" style="margin:10px 0">${q.w.v}</div>`;
+  else prompt=`<div class="muted">Nghe và chọn chữ Hán đúng:</div><button class="icon" style="width:64px;height:64px;font-size:28px;margin:10px" onclick="speak('${q.w.h}')">🔊</button>`;
+  const opts=q.opts.map((o,k)=>{
+    let cls='';if(a!==null){if(o.h===q.w.h)cls='ok';else if(a===k)cls='bad'}
+    const txt=q.type===0?o.v:`<span class="hanzi" style="font-size:22px">${o.h}</span> <span class="muted">${a!==null?o.p:''}</span>`;
+    return `<button class="opt ${cls}" ${a!==null?'disabled':''} onclick="answer(${k})">${txt}</button>`}).join('');
+  return `<div class="card"><div class="row"><span class="muted">Câu ${Q.i+1}/${Q.qs.length}</span><span class="sp"></span><span class="muted">Đúng: ${Q.score}</span></div>
+    <div class="prog" style="margin:8px 0 16px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+    <div style="text-align:center;margin-bottom:10px">${prompt}</div>${opts}
+    ${a!==null?`<div style="text-align:right;margin-top:8px"><button class="btn" onclick="V.quiz.i++;V.quiz.answered=null;render()">${Q.i===Q.qs.length-1?'Xem kết quả':'Câu tiếp →'}</button></div>`:''}</div>`;
+}
+function answer(k){
+  const Q=V.quiz,q=Q.qs[Q.i];if(Q.answered!==null)return;
+  Q.answered=k;if(q.opts[k].h===q.w.h)Q.score++;
+  render();if(q.type===2||true)speak(q.w.h);
+}
+
+/* ---- Điểm danh ---- */
+function pCheckin(){
+  const now=new Date();
+  if(V.calY===null){V.calY=now.getFullYear();V.calM=now.getMonth()}
+  const first=new Date(V.calY,V.calM,1),days=new Date(V.calY,V.calM+1,0).getDate();
+  const off=(first.getDay()+6)%7; // Thứ 2 đầu tuần
+  let cells=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="dh">${x}</div>`).join('');
+  for(let i=0;i<off;i++)cells+='<div class="d em"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${V.calY}-${pad(V.calM+1)}-${pad(d)}`;
+    cells+=`<div class="d ${S.checkins[ds]?'ck':''} ${ds===today()?'td':''} ${ds===S.start?'st':''}" title="${ds===S.start?'Ngày bắt đầu':''}">${S.checkins[ds]?'✓':d}</div>`;
+  }
+  const checked=!!S.checkins[today()];
+  const monthCount=Object.keys(S.checkins).filter(k=>k.startsWith(`${V.calY}-${pad(V.calM+1)}`)).length;
+  return `<h2>Điểm danh hằng ngày</h2>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="margin-bottom:12px"><span class="flame">🔥</span><div><b style="font-size:28px">${streak()}</b> <span class="muted">ngày liên tục</span><div class="muted" style="font-size:13px">Dài nhất: ${bestStreak()} ngày · Tổng: ${Object.keys(S.checkins).length} ngày</div></div></div>
+      <button class="btn big-check ${checked?'green':''}" ${checked?'disabled':''} onclick="doCheckin()">${checked?'✓ Đã điểm danh hôm nay':'Điểm danh ngay'}</button>
+      <p class="muted" style="font-size:13px;margin-bottom:0">Quên một ngày thì chuỗi sẽ về 0 — hãy điểm danh mỗi ngày kể cả khi chỉ học 5 phút!</p>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><button class="icon" onclick="calMove(-1)">‹</button><b class="sp" style="text-align:center">Tháng ${V.calM+1}/${V.calY}</b><button class="icon" onclick="calMove(1)">›</button></div>
+      <div class="cal">${cells}</div>
+      <div class="muted" style="font-size:13px;margin-top:10px">Tháng này: ${monthCount} ngày điểm danh</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Cài đặt</h3>
+    <div class="row"><label>Ngày bắt đầu lộ trình: <input type="date" id="sd" value="${S.start||today()}"></label>
+    <button class="btn ghost" onclick="startPlan(true)">Đổi ngày bắt đầu</button>
+    <span class="sp"></span><button class="btn ghost" onclick="resetAll()">Xóa toàn bộ dữ liệu</button></div></div>`;
+}
+function calMove(n){V.calM+=n;if(V.calM<0){V.calM=11;V.calY--}if(V.calM>11){V.calM=0;V.calY++}render()}
+
+/* ---- Hành động ---- */
+function startPlan(change){
+  const v=document.getElementById('sd').value;if(!v)return;
+  S.start=v;save();toast(change?'Đã đổi ngày bắt đầu':'Bắt đầu lộ trình!');render();
+}
+function doCheckin(){
+  S.checkins[today()]=true;save();toast(`Điểm danh thành công! Chuỗi ${streak()} ngày 🔥`);render();
+}
+function openLesson(i,p){go('lesson',{lesson:i,part:p,card:0,flip:false,quiz:null,lv:LESSONS[i].lv})}
+function toggleKnown(h){if(S.known[h])delete S.known[h];else S.known[h]=1;save();render()}
+function complete(li,p){S.done[li+'-'+p]=true;save();toast('Hoàn thành! Nhớ điểm danh hôm nay nhé ✓');render()}
+function resetAll(){if(confirm('Xóa toàn bộ tiến độ và điểm danh?')){S={start:null,checkins:{},done:{},known:{}};save();go('home')}}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
