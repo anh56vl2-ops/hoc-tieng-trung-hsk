@@ -365,7 +365,13 @@ for(const lv of [1,2,3,4,5]){
     LESSONS.push({lv,n:i+1,title,words,idx:LESSONS.length});
   });
 }
-const TOTAL_DAYS=LESSONS.length*2;
+const DAYS=[],DAYMAP={};
+for(const lv of [1,2,3,4,5]){
+  LESSONS.filter(l=>l.lv===lv).forEach(l=>[0,1].forEach(p=>{DAYS.push({t:'l',lesson:l.idx,part:p});DAYMAP[l.idx+'-'+p]=DAYS.length}));
+  DAYS.push({t:'e',lv});DAYMAP['E'+lv]=DAYS.length;
+}
+const TOTAL_DAYS=DAYS.length;
+const PASS=70,EXAM_Q=20;
 const LV_COLORS={1:'#2f8f5b',2:'#2c6fa8',3:'#d9a441',4:'#c8372d',5:'#7a4fa0'};
 
 /* ============ TRẠNG THÁI ============ */
@@ -373,6 +379,7 @@ const KEY='hsk_learn_v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 S=S||{start:null,checkins:{},done:{},known:{}};
+S.exam=S.exam||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let V={page:'home',lv:1,lesson:0,part:0,calY:null,calM:null,card:0,flip:false,quiz:null};
 
@@ -383,8 +390,14 @@ const today=()=>fmt(new Date());
 const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
 const fmtVN=s=>{const d=parse(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
-const dayInfo=d=>({lesson:Math.floor((d-1)/2),part:(d-1)%2}); // d: 1..TOTAL
-const dayOf=(li,p)=>li*2+p+1;
+const dayInfo=d=>DAYS[d-1];
+const dayOf=(li,p)=>DAYMAP[li+'-'+p];
+const examDay=lv=>DAYMAP['E'+lv];
+const lvLessons=lv=>LESSONS.filter(l=>l.lv===lv);
+const lvReady=lv=>lvLessons(lv).every(l=>isDone(l.idx,0)&&isDone(l.idx,1));
+const examDone=lv=>!!S.done['E'+lv];
+const retakeLv=()=>[1,2,3,4,5].find(lv=>S.exam[lv]&&S.exam[lv].retake&&!examDone(lv));
+function firstTodo(lv){for(const l of lvLessons(lv))for(const p of [0,1])if(!isDone(l.idx,p))return {li:l.idx,p};return null}
 const isDone=(li,p)=>!!S.done[li+'-'+p];
 const dateOfDay=d=>S.start?addDays(S.start,d-1):null;
 const curDay=()=>S.start?diffDays(S.start,today())+1:0;
@@ -413,10 +426,10 @@ function go(p,extra){Object.assign(V,{page:p},extra||{});render();scrollTo(0,0)}
 function render(){
   const nav=[['home','Hôm nay'],['road','Lộ trình'],['checkin','Điểm danh']];
   document.getElementById('nav').innerHTML=nav.map(([k,l])=>`<button class="${V.page===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
-  const ic={home:'🏠',road:'🗺️',checkin:'📅'},act=V.page==='lesson'?'road':V.page;
+  const ic={home:'🏠',road:'🗺️',checkin:'📅'},act=(V.page==='lesson'||V.page==='exam')?'road':V.page;
   document.getElementById('tabbar').innerHTML=nav.map(([k,l])=>`<button class="${act===k?'on':''}" onclick="go('${k}')"><span>${ic[k]}</span>${l}</button>`).join('');
   const el=document.getElementById('app');
-  el.innerHTML=({home:pHome,road:pRoad,checkin:pCheckin,lesson:pLesson})[V.page]();
+  el.innerHTML=({home:pHome,road:pRoad,checkin:pCheckin,lesson:pLesson,exam:pExam})[V.page]();
   if(V.page==='lesson')after();
 }
 
@@ -425,7 +438,7 @@ function pHome(){
     return `<div class="card" style="text-align:center;padding:36px 20px">
       <div class="big hanzi" style="color:var(--red)">学汉语</div>
       <h2 style="margin-top:12px">Lộ trình HSK 1 → 5 trong ${TOTAL_DAYS} ngày</h2>
-      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới &nbsp;·&nbsp; <b>Ngày 2</b> ôn tập & làm quiz.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
+      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới &nbsp;·&nbsp; <b>Ngày 2</b> ôn tập & làm quiz.<br>Cuối mỗi cấp HSK có <b>bài kiểm tra</b>: dưới ${PASS}% thì phải học lại cấp đó.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
       <div class="row" style="justify-content:center;margin-top:16px">
         <label>Ngày bắt đầu: <input type="date" id="sd" value="${today()}"></label>
         <button class="btn" onclick="startPlan()">Bắt đầu học</button>
@@ -436,6 +449,13 @@ function pHome(){
   let todayCard;
   if(d<1){todayCard=`<h3>Lộ trình bắt đầu ngày ${fmtVN(S.start)}</h3><p class="muted">Bạn đã đặt ngày bắt đầu trong tương lai. Có thể học trước ở mục Lộ trình.</p>`}
   else if(d>tot){todayCard=`<h3>🎉 Bạn đã đi hết lộ trình ${tot} ngày!</h3><p class="muted">Có thể ôn lại bất kỳ bài nào ở mục Lộ trình.</p>`}
+  else if(dayInfo(d).t==='e'){
+    const lv=dayInfo(d).lv,ex=S.exam[lv]||{};
+    todayCard=`<div class="row"><span class="tag red">Ngày ${d}/${tot}</span><span class="tag" style="background:${LV_COLORS[lv]};color:#fff">HSK ${lv}</span><span class="tag gold">Kiểm tra</span></div>
+      <h3 style="margin-top:10px;font-size:22px">Bài kiểm tra cuối HSK ${lv}</h3>
+      <p class="muted" style="margin:0 0 12px">${EXAM_Q} câu · đạt từ ${PASS}% mới được qua cấp.${ex.best!=null?' Điểm cao nhất: '+ex.best+'%.':''}</p>
+      <div class="row">${examDone(lv)?'<span class="tag green">Đã đạt</span>':''}<button class="btn" onclick="openExam(${lv})">${examDone(lv)?'Làm lại':lvReady(lv)?'Làm bài kiểm tra':'Xem điều kiện'} →</button></div>`;
+  }
   else{
     const {lesson,part}=dayInfo(d),L=LESSONS[lesson];
     todayCard=`<div class="row"><span class="tag red">Ngày ${d}/${tot}</span><span class="tag" style="background:${LV_COLORS[L.lv]};color:#fff">HSK ${L.lv}</span><span class="tag">Bài ${L.n}</span></div>
@@ -445,8 +465,10 @@ function pHome(){
       <div class="row" style="margin-top:14px"><button class="btn" onclick="openLesson(${lesson},${part})">${isDone(lesson,part)?'Học lại':'Học ngay'} →</button>
       ${isDone(lesson,part)?'<span class="tag green">Đã hoàn thành</span>':''}</div>`;
   }
-  const pct=Math.round(doneCount()/tot*100);
-  return `<div class="grid g2">
+  const pct=Math.min(100,Math.round(doneCount()/tot*100));
+  const rl=retakeLv(),ft=rl&&firstTodo(rl);
+  const alert=rl?`<div class="card" style="border-color:var(--red);margin-bottom:14px"><div class="row"><span style="font-size:26px">⚠️</span><div style="flex:1;min-width:200px"><b>Chưa đạt bài kiểm tra HSK ${rl} (${S.exam[rl].last}%)</b><div class="muted" style="font-size:14px">Cần từ ${PASS}%. Bạn phải học lại cấp này rồi mới được kiểm tra lại.</div></div>${ft?`<button class="btn" onclick="openLesson(${ft.li},${ft.p})">Học lại từ Bài ${LESSONS[ft.li].n}</button>`:''}</div></div>`:'';
+  return alert+`<div class="grid g2">
     <div class="card">${todayCard}</div>
     <div class="card">
       <h3>Điểm danh hôm nay</h3>
@@ -458,7 +480,7 @@ function pHome(){
     <div class="prog" style="margin:10px 0 16px"><i style="width:${pct}%"></i></div>
     <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[1,2,3,4,5].map(lv=>{
       const ls=LESSONS.filter(l=>l.lv===lv),dn=ls.reduce((a,l)=>a+isDone(l.idx,0)+isDone(l.idx,1),0),p=Math.round(dn/(ls.length*2)*100);
-      return `<div style="cursor:pointer" onclick="go('road',{lv:${lv}})"><div class="row"><b>HSK ${lv}</b><span class="sp"></span><span class="muted" style="font-size:13px">${ls.length} bài</span></div><div class="prog" style="margin-top:6px"><i style="width:${p}%;background:${LV_COLORS[lv]}"></i></div></div>`}).join('')}</div>
+      return `<div style="cursor:pointer" onclick="go('road',{lv:${lv}})"><div class="row"><b>HSK ${lv}</b>${examDone(lv)?'<span class="tag green">Đã qua</span>':''}<span class="sp"></span><span class="muted" style="font-size:13px">${ls.length} bài</span></div><div class="prog" style="margin-top:6px"><i style="width:${p}%;background:${LV_COLORS[lv]}"></i></div></div>`}).join('')}</div>
   </div>
   <div class="grid g4" style="margin-top:14px">
     <div class="card stat"><div class="n">${Object.keys(S.checkins).length}</div><div class="l">Ngày đã điểm danh</div></div>
@@ -477,7 +499,64 @@ function pRoad(){
       const cls=isDone(L.idx,p)?'done':(d===dd?'today':(d>dd?'late':''));
       return `<button class="chip ${cls}" onclick="openLesson(${L.idx},${p})">Ngày ${dd}: ${p?'Luyện tập':'Từ mới'}<small>${dt?fmtVN(dt):''}${cls==='today'?' · hôm nay':cls==='late'?' · chưa học':''}${cls==='done'?' · ✓':''}</small></button>`}).join('');
     return `<div class="lesson"><div><div class="t">Bài ${L.n}: ${L.title}</div><div class="muted hanzi" style="font-size:14px">${L.words.slice(0,5).map(w=>w.h).join(' · ')}</div></div>${chips}</div>`}).join('');
-  return `<h2>Lộ trình ${TOTAL_DAYS} ngày <span class="muted" style="font-size:15px;font-weight:400">· 2 ngày / bài</span></h2><div class="tabs">${tabs}</div>${list}`;
+  const lv=V.lv,ed=examDay(lv),edt=dateOfDay(ed),ex=S.exam[lv]||{};
+  const ecls=examDone(lv)?'done':(d===ed?'today':'');
+  const exam=`<div class="lesson" style="border-color:var(--gold)"><div><div class="t">📝 Kiểm tra cuối HSK ${lv}</div><div class="muted" style="font-size:14px">${EXAM_Q} câu · đạt từ ${PASS}% mới qua cấp${ex.best!=null?' · cao nhất '+ex.best+'%':''}${ex.retake&&!examDone(lv)?' · <b style="color:var(--red)">phải học lại cấp này</b>':''}</div></div>
+    <button class="chip ${ecls}" style="grid-column:span 2" onclick="openExam(${lv})">Ngày ${ed}: ${lvReady(lv)||examDone(lv)?'Làm bài kiểm tra':'Chưa mở'}<small>${edt?fmtVN(edt):''}${examDone(lv)?' · ✓ đã đạt':!lvReady(lv)?' · học hết các bài để mở':''}</small></button></div>`;
+  return `<h2>Lộ trình ${TOTAL_DAYS} ngày <span class="muted" style="font-size:15px;font-weight:400">· 2 ngày / bài</span></h2><div class="tabs">${tabs}</div>${list}${exam}`;
+}
+
+/* ---- Bài kiểm tra cuối cấp ---- */
+function openExam(lv){go('exam',{lv,quiz:null})}
+function makeExam(lv){
+  const all=lvLessons(lv).flatMap(l=>l.words);
+  const qs=shuffle(all).slice(0,EXAM_Q);
+  return {qs:qs.map((w,i)=>({w,type:i%3,opts:shuffle([w,...shuffle(all.filter(x=>x.h!==w.h)).slice(0,3)])})),i:0,score:0,answered:null,saved:false};
+}
+function finishExam(lv,Q){
+  if(Q.saved)return;Q.saved=true;
+  const pct=Math.round(Q.score/Q.qs.length*100),ex=S.exam[lv]||{attempts:0};
+  ex.attempts=(ex.attempts||0)+1;ex.last=pct;ex.best=Math.max(ex.best||0,pct);
+  if(pct>=PASS){ex.retake=false;S.done['E'+lv]=true}
+  else if(!examDone(lv)){ex.retake=true;lvLessons(lv).forEach(l=>{delete S.done[l.idx+'-0'];delete S.done[l.idx+'-1']})}
+  S.exam[lv]=ex;save();
+}
+function pExam(){
+  const lv=V.lv,head=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="go('road',{lv:${lv}})">← Lộ trình</button><span class="sp"></span><span class="tag" style="background:${LV_COLORS[lv]};color:#fff">HSK ${lv}</span></div><h2>Bài kiểm tra cuối HSK ${lv}</h2>`;
+  const ex=S.exam[lv]||{};
+  if(!V.quiz){
+    const ok=lvReady(lv)||examDone(lv);
+    return head+`<div class="card" style="text-align:center;padding:28px">
+      <div style="font-size:44px">${ok?'📝':'🔒'}</div>
+      <p>${EXAM_Q} câu hỏi lấy từ toàn bộ từ vựng HSK ${lv}.<br>Đạt từ <b>${PASS}%</b> để qua cấp. Dưới ${PASS}% bạn phải <b>học lại toàn bộ cấp này</b> rồi mới được thi lại.</p>
+      ${ex.best!=null?`<p class="muted">Lần gần nhất: ${ex.last}% · cao nhất: ${ex.best}% · số lần thi: ${ex.attempts}</p>`:''}
+      ${ok?`<button class="btn" onclick="V.quiz=makeExam(${lv});render()">Bắt đầu kiểm tra</button>`:`<p class="muted">Bạn cần hoàn thành tất cả ${lvLessons(lv).length*2} ngày học của HSK ${lv} để mở bài kiểm tra.</p>${(()=>{const t=firstTodo(lv);return t?`<button class="btn" onclick="openLesson(${t.li},${t.p})">Học tiếp từ Bài ${LESSONS[t.li].n}</button>`:''})()}`}
+    </div>`;
+  }
+  const Q=V.quiz;
+  if(Q.i>=Q.qs.length){
+    const wasDone=examDone(lv);finishExam(lv,Q);
+    const pct=Math.round(Q.score/Q.qs.length*100),pass=pct>=PASS,t=firstTodo(lv);
+    return head+`<div class="card" style="text-align:center;padding:28px"><div style="font-size:50px">${pass?'🎉':'📚'}</div>
+      <h3>${Q.score}/${Q.qs.length} câu đúng · ${pct}%</h3>
+      <p class="muted">${pass?`Chúc mừng! Bạn đã qua HSK ${lv}.${lv<5?' Sang cấp tiếp theo nhé.':' Bạn đã hoàn thành cả lộ trình!'}`:(wasDone?'Chưa đạt lần này, nhưng bạn đã qua cấp này trước đó nên tiến độ được giữ nguyên.':`Chưa đạt ${PASS}%. Tiến độ HSK ${lv} đã được đặt lại: bạn cần học lại từ Bài 1 rồi thi lại.`)}</p>
+      <div class="row" style="justify-content:center">${pass?(lv<5?`<button class="btn" onclick="go('road',{lv:${lv+1}})">Sang HSK ${lv+1} →</button>`:`<button class="btn" onclick="go('home')">Về trang chủ</button>`):(!wasDone&&t?`<button class="btn" onclick="openLesson(${t.li},${t.p})">Bắt đầu học lại</button>`:`<button class="btn" onclick="V.quiz=makeExam(${lv});render()">Thi lại</button>`)}
+      <button class="btn ghost" onclick="go('road',{lv:${lv}})">Xem lộ trình</button></div></div>`;
+  }
+  return head+questionHTML(Q);
+}
+function questionHTML(Q){
+  const q=Q.qs[Q.i],a=Q.answered;let prompt;
+  if(q.type===0)prompt=`<div class="muted">Nghĩa của từ này là gì?</div><div class="big hanzi">${q.w.h}</div><div class="py">${q.w.p}</div>`;
+  else if(q.type===1)prompt=`<div class="muted">Chọn chữ Hán đúng cho nghĩa:</div><div class="vi" style="margin:10px 0">${q.w.v}</div>`;
+  else prompt=`<div class="muted">Nghe và chọn chữ Hán đúng:</div><button class="icon" style="width:64px;height:64px;font-size:28px;margin:10px" onclick="speak('${q.w.h}')">🔊</button>`;
+  const opts=q.opts.map((o,k)=>{let cls='';if(a!==null){if(o.h===q.w.h)cls='ok';else if(a===k)cls='bad'}
+    const txt=q.type===0?o.v:`<span class="hanzi" style="font-size:22px">${o.h}</span> <span class="muted">${a!==null?o.p:''}</span>`;
+    return `<button class="opt ${cls}" ${a!==null?'disabled':''} onclick="answer(${k})">${txt}</button>`}).join('');
+  return `<div class="card"><div class="row"><span class="muted">Câu ${Q.i+1}/${Q.qs.length}</span><span class="sp"></span><span class="muted">Đúng: ${Q.score}</span></div>
+    <div class="prog" style="margin:8px 0 16px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+    <div style="text-align:center;margin-bottom:10px">${prompt}</div>${opts}
+    ${a!==null?`<div style="text-align:right;margin-top:8px"><button class="btn" onclick="V.quiz.i++;V.quiz.answered=null;render()">${Q.i===Q.qs.length-1?'Xem kết quả':'Câu tiếp →'}</button></div>`:''}</div>`;
 }
 
 function pLesson(){
