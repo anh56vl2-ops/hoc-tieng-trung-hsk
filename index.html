@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Học tiếng Trung HSK 1–5</title>
-<meta name="claude:search" content="Website học tiếng Trung theo giáo trình HSK 1 đến 5 bằng tiếng Việt. Lộ trình 106 bài, mỗi bài học trong 2 ngày (học từ mới bằng thẻ ghi nhớ, rồi ôn tập bằng quiz), có điểm danh hằng ngày với lịch và chuỗi ngày liên tục. Giao diện sáng, tông đỏ vàng, giống ứng dụng flashcard học ngoại ngữ.">
+<meta name="claude:search" content="Website học tiếng Trung theo giáo trình HSK 1 đến 5 bằng tiếng Việt. Lộ trình 106 bài, mỗi bài học trong 2 ngày (học từ mới bằng thẻ ghi nhớ, rồi ôn tập bằng quiz), có mục châm ngôn, tục ngữ Trung Quốc. Giao diện sáng, tông đỏ vàng, giống ứng dụng flashcard học ngoại ngữ.">
 
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -355,17 +355,6 @@ const isDone=(li,p)=>!!S.done[li+'-'+p];
 const dateOfDay=d=>S.start?addDays(S.start,d-1):null;
 const curDay=()=>S.start?diffDays(S.start,today())+1:0;
 const doneCount=()=>Object.keys(S.done).length;
-function streak(){
-  let t=today(),n=0;
-  if(!S.checkins[t])t=addDays(t,-1);
-  while(S.checkins[t]){n++;t=addDays(t,-1)}
-  return n;
-}
-function bestStreak(){
-  const ks=Object.keys(S.checkins).sort();let b=0,c=0,prev=null;
-  for(const k of ks){c=(prev&&diffDays(prev,k)===1)?c+1:1;b=Math.max(b,c);prev=k}
-  return b;
-}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function speak(t){
   if(!('speechSynthesis' in window))return toast('Trình duyệt không hỗ trợ phát âm');
@@ -404,12 +393,12 @@ function go(p,extra){if(PLAY.on)stopPlay();Object.assign(V,{page:p},extra||{});r
 
 /* ============ RENDER ============ */
 function render(){
-  const nav=[['home','Hôm nay'],['road','Lộ trình'],['checkin','Điểm danh']];
+  const nav=[['home','Hôm nay'],['road','Lộ trình'],['quotes','Châm ngôn']];
   document.getElementById('nav').innerHTML=nav.map(([k,l])=>`<button class="${V.page===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
-  const ic={home:'🏠',road:'🗺️',checkin:'📅'},act=(V.page==='lesson'||V.page==='exam')?'road':V.page;
+  const ic={home:'🏠',road:'🗺️',quotes:'📜'},act=(V.page==='lesson'||V.page==='exam')?'road':V.page;
   document.getElementById('tabbar').innerHTML=nav.map(([k,l])=>`<button class="${act===k?'on':''}" onclick="go('${k}')"><span>${ic[k]}</span>${l}</button>`).join('');
   const el=document.getElementById('app');
-  el.innerHTML=({home:pHome,road:pRoad,checkin:pCheckin,lesson:pLesson,exam:pExam})[V.page]();
+  el.innerHTML=({home:pHome,road:pRoad,quotes:pQuotes,lesson:pLesson,exam:pExam})[V.page]();
   if(V.page==='lesson')after();
 }
 
@@ -418,14 +407,13 @@ function pHome(){
     return `<div class="card" style="text-align:center;padding:36px 20px">
       <div class="big hanzi" style="color:var(--red)">学汉语</div>
       <h2 style="margin-top:12px">Lộ trình HSK 1 → 5 trong ${TOTAL_DAYS} ngày</h2>
-      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới & bài khóa (luyện đọc, luyện nghe) &nbsp;·&nbsp; <b>Ngày 2</b> luyện tập từ vựng & đọc hiểu.<br>Cuối mỗi cấp HSK có <b>bài kiểm tra</b>: dưới ${PASS}% thì phải học lại cấp đó.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
+      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới & bài khóa (luyện đọc, luyện nghe) &nbsp;·&nbsp; <b>Ngày 2</b> luyện tập từ vựng & đọc hiểu.<br>Cuối mỗi cấp HSK có <b>bài kiểm tra</b>: dưới ${PASS}% thì phải học lại cấp đó.</p>
       <div class="row" style="justify-content:center;margin-top:16px">
         <label>Ngày bắt đầu: <input type="date" id="sd" value="${today()}"></label>
         <button class="btn" onclick="startPlan()">Bắt đầu học</button>
       </div></div>`;
   }
   const d=curDay(),tot=TOTAL_DAYS;
-  const checked=!!S.checkins[today()];
   let todayCard;
   if(d<1){todayCard=`<h3>Lộ trình bắt đầu ngày ${fmtVN(S.start)}</h3><p class="muted">Bạn đã đặt ngày bắt đầu trong tương lai. Có thể học trước ở mục Lộ trình.</p>`}
   else if(d>tot){todayCard=`<h3>🎉 Bạn đã đi hết lộ trình ${tot} ngày!</h3><p class="muted">Có thể ôn lại bất kỳ bài nào ở mục Lộ trình.</p>`}
@@ -451,9 +439,8 @@ function pHome(){
   return alert+`<div class="grid g2">
     <div class="card">${todayCard}</div>
     <div class="card">
-      <h3>Điểm danh hôm nay</h3>
-      <div class="row" style="margin-bottom:12px"><span class="flame">🔥</span><div><b style="font-size:24px">${streak()}</b> <span class="muted">ngày liên tục</span></div></div>
-      <button class="btn big-check ${checked?'green':''}" ${checked?'disabled':''} onclick="doCheckin()">${checked?'✓ Đã điểm danh hôm nay':'Điểm danh ngay'}</button>
+      <div class="row"><h3 style="margin:0">📜 Châm ngôn hôm nay</h3><span class="sp"></span><button class="btn ghost" style="padding:6px 12px" onclick="V.qoff=(V.qoff||0)+1;render()">Câu khác</button></div>
+      ${quoteCard(quoteOfDay(),true).replace('border-top:1px dashed var(--line)','')}
     </div></div>
   <div class="card" style="margin-top:14px">
     <div class="row"><h3 style="margin:0">Tiến độ tổng</h3><span class="sp"></span><span class="muted">${doneCount()}/${tot} ngày học · ${pct}%</span></div>
@@ -463,11 +450,11 @@ function pHome(){
       return `<div style="cursor:pointer" onclick="go('road',{lv:${lv}})"><div class="row"><b>HSK ${lv}</b>${examDone(lv)?'<span class="tag green">Đã qua</span>':''}<span class="sp"></span><span class="muted" style="font-size:13px">${ls.length} bài</span></div><div class="prog" style="margin-top:6px"><i style="width:${p}%;background:${LV_COLORS[lv]}"></i></div></div>`}).join('')}</div>
   </div>
   <div class="grid g4" style="margin-top:14px">
-    <div class="card stat"><div class="n">${Object.keys(S.checkins).length}</div><div class="l">Ngày đã điểm danh</div></div>
-    <div class="card stat"><div class="n">${bestStreak()}</div><div class="l">Chuỗi dài nhất</div></div>
+    <div class="card stat"><div class="n">${doneCount()}</div><div class="l">Ngày đã học</div></div>
+    <div class="card stat"><div class="n">${QALL.length}</div><div class="l">Châm ngôn</div></div>
     <div class="card stat"><div class="n">${Object.keys(S.known).length}</div><div class="l">Từ đã thuộc</div></div>
     <div class="card stat"><div class="n">${LESSONS.reduce((a,l)=>a+l.words.length,0)}</div><div class="l">Tổng số từ</div></div>
-  </div>`;
+  </div>`+settingsCard();
 }
 
 function pRoad(){
@@ -743,7 +730,7 @@ function exercisesHTML(L){
   const E=EXD[L.idx];
   if(!E)return `<div class="card muted">Bài này chưa có bài tập.</div>`;
   let h=`<div class="card" style="margin-bottom:14px"><h3>✍️ Bài tập theo Sách bài tập Giáo trình chuẩn HSK ${L.lv}</h3>
-    <p class="muted" style="margin:0 0 4px;font-size:14px">${L.lv===5?'Bộ HSK 5 không có file nghe: bài tập dưới đây (điền từ, đúng/sai, đọc hiểu) được biên soạn theo bài khóa. Phần nghe–đọc–viết của sách bài tập có bảng đáp án ở cuối.':'Làm tùy chọn (không tính vào điểm danh). Nghe audio của sách bài tập, làm các phần có thể làm trực tiếp trên web, rồi đối chiếu đáp án.'}</p>${exAudio(E.a,L.lv)}</div>`;
+    <p class="muted" style="margin:0 0 4px;font-size:14px">${L.lv===5?'Bộ HSK 5 không có file nghe: bài tập dưới đây (điền từ, đúng/sai, đọc hiểu) được biên soạn theo bài khóa. Phần nghe–đọc–viết của sách bài tập có bảng đáp án ở cuối.':'Làm tùy chọn (không bắt buộc). Nghe audio của sách bài tập, làm các phần có thể làm trực tiếp trên web, rồi đối chiếu đáp án.'}</p>${exAudio(E.a,L.lv)}</div>`;
   if(L.lv<4&&E.mcq)h+=exMcq(L,E.mcq);
   if(L.lv===4){if(E.ltf)h+=exMcq(L,E.ltf,'l');if(E.mcq)h+=exMcq(L,E.mcq);if(E.fill)h+=exFill(L,E.fill);if(E.fill2)h+=exFill(L,E.fill2,'2');if(E.rd)h+=exMcq(L,E.rd,'r')}
   else if(L.lv===5){if(E.fill)h+=exFill(L,E.fill);if(E.tf)h+=exMcq(L,E.tf,'t');if(E.rd)h+=exMcq(L,E.rd,'r')}
@@ -757,52 +744,33 @@ function exercisesHTML(L){
     <table>${EXMOCK[ML].k.map(([a,b])=>`<tr><td style="width:42%;font-weight:600">${a}</td><td class="hanzi">${b}</td></tr>`).join('')}</table></div>`;
   return h;
 }
-/* ---- Điểm danh ---- */
-function pCheckin(){
-  const now=new Date();
-  if(V.calY===null){V.calY=now.getFullYear();V.calM=now.getMonth()}
-  const first=new Date(V.calY,V.calM,1),days=new Date(V.calY,V.calM+1,0).getDate();
-  const off=(first.getDay()+6)%7; // Thứ 2 đầu tuần
-  let cells=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="dh">${x}</div>`).join('');
-  for(let i=0;i<off;i++)cells+='<div class="d em"></div>';
-  for(let d=1;d<=days;d++){
-    const ds=`${V.calY}-${pad(V.calM+1)}-${pad(d)}`;
-    cells+=`<div class="d ${S.checkins[ds]?'ck':''} ${ds===today()?'td':''} ${ds===S.start?'st':''}" title="${ds===S.start?'Ngày bắt đầu':''}">${S.checkins[ds]?'✓':d}</div>`;
-  }
-  const checked=!!S.checkins[today()];
-  const monthCount=Object.keys(S.checkins).filter(k=>k.startsWith(`${V.calY}-${pad(V.calM+1)}`)).length;
-  return `<h2>Điểm danh hằng ngày</h2>
-  <div class="grid g2">
-    <div class="card">
-      <div class="row" style="margin-bottom:12px"><span class="flame">🔥</span><div><b style="font-size:28px">${streak()}</b> <span class="muted">ngày liên tục</span><div class="muted" style="font-size:13px">Dài nhất: ${bestStreak()} ngày · Tổng: ${Object.keys(S.checkins).length} ngày</div></div></div>
-      <button class="btn big-check ${checked?'green':''}" ${checked?'disabled':''} onclick="doCheckin()">${checked?'✓ Đã điểm danh hôm nay':'Điểm danh ngay'}</button>
-      <p class="muted" style="font-size:13px;margin-bottom:0">Quên một ngày thì chuỗi sẽ về 0 — hãy điểm danh mỗi ngày kể cả khi chỉ học 5 phút!</p>
-    </div>
-    <div class="card">
-      <div class="row" style="margin-bottom:10px"><button class="icon" onclick="calMove(-1)">‹</button><b class="sp" style="text-align:center">Tháng ${V.calM+1}/${V.calY}</b><button class="icon" onclick="calMove(1)">›</button></div>
-      <div class="cal">${cells}</div>
-      <div class="muted" style="font-size:13px;margin-top:10px">Tháng này: ${monthCount} ngày điểm danh</div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px"><h3>Cài đặt</h3>
+/* ---- Châm ngôn ---- */
+const QUOTES=[["Học tập",[["学而不思则罔，思而不学则殆。","Xué ér bù sī zé wǎng, sī ér bù xué zé dài.","Học mà không suy nghĩ thì mờ mịt, nghĩ mà không học thì nguy hiểm.","Luận Ngữ"],["三人行，必有我师焉。","Sān rén xíng, bì yǒu wǒ shī yān.","Ba người cùng đi, ắt có người là thầy của ta.","Luận Ngữ"],["学而时习之，不亦说乎？","Xué ér shí xí zhī, bú yì yuè hū?","Học rồi thường xuyên ôn tập, chẳng vui sao?","Luận Ngữ"],["知之为知之，不知为不知，是知也。","Zhī zhī wéi zhī zhī, bù zhī wéi bù zhī, shì zhì yě.","Biết thì nói là biết, không biết thì nói là không biết, đó mới là biết.","Luận Ngữ"],["温故而知新，可以为师矣。","Wēn gù ér zhī xīn, kěyǐ wéi shī yǐ.","Ôn cái cũ mà biết được cái mới, như vậy có thể làm thầy.","Luận Ngữ"],["读书破万卷，下笔如有神。","Dú shū pò wàn juàn, xià bǐ rú yǒu shén.","Đọc sách rách vạn cuốn, hạ bút như có thần.","Đỗ Phủ"],["书山有路勤为径，学海无涯苦作舟。","Shū shān yǒu lù qín wéi jìng, xué hǎi wú yá kǔ zuò zhōu.","Núi sách có đường, chăm chỉ là lối đi; biển học vô bờ, khổ luyện là con thuyền.","Tục ngữ"],["活到老，学到老。","Huó dào lǎo, xué dào lǎo.","Sống đến già, học đến già.","Tục ngữ"],["熟能生巧。","Shú néng shēng qiǎo.","Quen tay thì khéo (trăm hay không bằng tay quen).","Tục ngữ"],["读万卷书，行万里路。","Dú wàn juàn shū, xíng wàn lǐ lù.","Đọc vạn cuốn sách, đi vạn dặm đường.","Tục ngữ"],["不懂就问。","Bù dǒng jiù wèn.","Không hiểu thì hỏi.","Tục ngữ"],["学无止境。","Xué wú zhǐjìng.","Học tập không có điểm dừng.","Thành ngữ"],["勤能补拙。","Qín néng bǔ zhuō.","Siêng năng bù được vụng về.","Tục ngữ"]]],["Nghị lực",[["千里之行，始于足下。","Qiān lǐ zhī xíng, shǐ yú zú xià.","Hành trình nghìn dặm bắt đầu từ bước chân dưới chân.","Lão Tử"],["天行健，君子以自强不息。","Tiān xíng jiàn, jūnzǐ yǐ zì qiáng bù xī.","Trời vận hành mạnh mẽ, người quân tử tự cường không ngừng.","Kinh Dịch"],["有志者事竟成。","Yǒu zhì zhě shì jìng chéng.","Người có chí thì việc ắt thành.","Hậu Hán thư"],["只要功夫深，铁杵磨成针。","Zhǐyào gōngfu shēn, tiě chǔ mó chéng zhēn.","Chỉ cần công phu sâu, chày sắt mài thành kim.","Tục ngữ"],["失败是成功之母。","Shībài shì chénggōng zhī mǔ.","Thất bại là mẹ của thành công.","Tục ngữ"],["天道酬勤。","Tiāndào chóu qín.","Trời đền đáp người chăm chỉ.","Tục ngữ"],["世上无难事，只怕有心人。","Shìshàng wú nán shì, zhǐ pà yǒuxīn rén.","Trên đời không có việc khó, chỉ sợ người có lòng.","Tục ngữ"],["水滴石穿。","Shuǐ dī shí chuān.","Nước chảy đá mòn.","Thành ngữ"],["绳锯木断，水滴石穿。","Shéng jù mù duàn, shuǐ dī shí chuān.","Dây cưa đứt gỗ, nước nhỏ thủng đá.","Tục ngữ"],["不积跬步，无以至千里。","Bù jī kuǐbù, wúyǐ zhì qiān lǐ.","Không tích từng bước nhỏ, không thể đi đến nghìn dặm.","Tuân Tử"],["宝剑锋从磨砺出，梅花香自苦寒来。","Bǎojiàn fēng cóng mólì chū, méihuā xiāng zì kǔ hán lái.","Gươm báu sắc từ mài giũa, hoa mai thơm bởi giá rét đắng cay.","Tục ngữ"],["一分耕耘，一分收获。","Yì fēn gēngyún, yì fēn shōuhuò.","Một phần cày cấy, một phần thu hoạch.","Tục ngữ"],["坚持就是胜利。","Jiānchí jiù shì shènglì.","Kiên trì chính là chiến thắng.","Tục ngữ"],["不怕慢，就怕站。","Bú pà màn, jiù pà zhàn.","Không sợ chậm, chỉ sợ dừng lại.","Tục ngữ"]]],["Nhân sinh",[["己所不欲，勿施于人。","Jǐ suǒ bú yù, wù shī yú rén.","Điều mình không muốn, đừng làm cho người khác.","Luận Ngữ"],["君子和而不同，小人同而不和。","Jūnzǐ hé ér bù tóng, xiǎorén tóng ér bù hé.","Quân tử hòa nhưng không đồng, tiểu nhân đồng mà không hòa.","Luận Ngữ"],["人无远虑，必有近忧。","Rén wú yuǎn lǜ, bì yǒu jìn yōu.","Người không lo xa, ắt có buồn gần.","Luận Ngữ"],["言必信，行必果。","Yán bì xìn, xíng bì guǒ.","Lời nói phải tin được, việc làm phải có kết quả.","Luận Ngữ"],["知足常乐。","Zhīzú chánglè.","Biết đủ thì thường vui.","Tục ngữ"],["塞翁失马，焉知非福。","Sài wēng shī mǎ, yān zhī fēi fú.","Ông lão ở biên ải mất ngựa, biết đâu chẳng phải phúc.","Hoài Nam Tử"],["祸兮福之所倚，福兮祸之所伏。","Huò xī fú zhī suǒ yǐ, fú xī huò zhī suǒ fú.","Họa là chỗ dựa của phúc, phúc là nơi ẩn của họa.","Lão Tử"],["三思而后行。","Sān sī ér hòu xíng.","Suy nghĩ ba lần rồi mới làm.","Luận Ngữ"],["谦虚使人进步，骄傲使人落后。","Qiānxū shǐ rén jìnbù, jiāo'ào shǐ rén luòhòu.","Khiêm tốn khiến người ta tiến bộ, kiêu ngạo khiến người ta tụt hậu.","Tục ngữ"],["满招损，谦受益。","Mǎn zhāo sǔn, qiān shòu yì.","Tự mãn thì chuốc tổn hại, khiêm tốn thì được lợi ích.","Thượng thư"],["良药苦口利于病，忠言逆耳利于行。","Liángyào kǔkǒu lì yú bìng, zhōngyán nì'ěr lì yú xíng.","Thuốc tốt đắng miệng lợi cho bệnh, lời ngay trái tai lợi cho việc làm.","Tục ngữ"],["一寸光阴一寸金，寸金难买寸光阴。","Yí cùn guāngyīn yí cùn jīn, cùn jīn nán mǎi cùn guāngyīn.","Một tấc thời gian một tấc vàng, tấc vàng khó mua được tấc thời gian.","Tục ngữ"],["时间就是金钱。","Shíjiān jiù shì jīnqián.","Thời gian là tiền bạc.","Tục ngữ"],["逝者如斯夫，不舍昼夜。","Shì zhě rú sī fū, bù shě zhòu yè.","Thời gian trôi như dòng nước, ngày đêm không ngừng.","Luận Ngữ"]]],["Tình thân & bạn bè",[["有朋自远方来，不亦乐乎？","Yǒu péng zì yuǎnfāng lái, bú yì lè hū?","Có bạn từ phương xa đến, chẳng vui sao?","Luận Ngữ"],["海内存知己，天涯若比邻。","Hǎinèi cún zhījǐ, tiānyá ruò bǐlín.","Trong bốn biển có tri kỷ, chân trời cũng như láng giềng.","Vương Bột"],["一日不见，如隔三秋。","Yí rì bú jiàn, rú gé sān qiū.","Một ngày không gặp, tựa cách ba thu.","Kinh Thi"],["百善孝为先。","Bǎi shàn xiào wéi xiān.","Trăm điều thiện, hiếu đứng đầu.","Tục ngữ"],["家和万事兴。","Jiā hé wànshì xīng.","Gia đình hòa thuận thì vạn sự hưng thịnh.","Tục ngữ"],["在家靠父母，出门靠朋友。","Zài jiā kào fùmǔ, chūmén kào péngyou.","Ở nhà nhờ cha mẹ, ra ngoài nhờ bạn bè.","Tục ngữ"],["独木不成林。","Dú mù bù chéng lín.","Một cây không thành rừng.","Tục ngữ"],["众人拾柴火焰高。","Zhòngrén shí chái huǒyàn gāo.","Nhiều người nhặt củi thì lửa cháy cao.","Tục ngữ"],["礼轻情意重。","Lǐ qīng qíngyì zhòng.","Quà nhẹ tình nghĩa nặng.","Tục ngữ"],["患难见真情。","Huànnàn jiàn zhēnqíng.","Hoạn nạn mới thấy chân tình.","Tục ngữ"],["近朱者赤，近墨者黑。","Jìn zhū zhě chì, jìn mò zhě hēi.","Gần son thì đỏ, gần mực thì đen.","Phó Huyền"],["远亲不如近邻。","Yuǎn qīn bùrú jìn lín.","Họ hàng xa không bằng láng giềng gần.","Tục ngữ"]]],["Thành ngữ hay",[["画蛇添足","Huà shé tiān zú","Vẽ rắn thêm chân – làm thừa, hỏng việc.","Chiến Quốc sách"],["守株待兔","Shǒu zhū dài tù","Ôm cây đợi thỏ – trông chờ may rủi, không chịu cố gắng.","Hàn Phi Tử"],["亡羊补牢","Wáng yáng bǔ láo","Mất cừu mới sửa chuồng – sai rồi biết sửa vẫn chưa muộn.","Chiến Quốc sách"],["井底之蛙","Jǐng dǐ zhī wā","Ếch ngồi đáy giếng – hiểu biết hạn hẹp.","Trang Tử"],["掩耳盗铃","Yǎn ěr dào líng","Bịt tai trộm chuông – tự lừa dối mình.","Lã thị Xuân Thu"],["对牛弹琴","Duì niú tán qín","Đàn gảy tai trâu – nói với người không hiểu.","Mâu Tử"],["狐假虎威","Hú jiǎ hǔ wēi","Cáo mượn oai hùm.","Chiến Quốc sách"],["叶公好龙","Yè gōng hào lóng","Ông Diệp thích rồng – ngoài miệng yêu thích nhưng thật ra sợ.","Tân tự"],["愚公移山","Yúgōng yí shān","Ngu Công dời núi – kiên trì thì việc khó cũng thành.","Liệt Tử"],["画龙点睛","Huà lóng diǎn jīng","Vẽ rồng điểm mắt – thêm nét chủ chốt khiến tác phẩm sống động.","Lịch đại danh họa ký"],["一举两得","Yì jǔ liǎng dé","Một việc được hai lợi.","Thành ngữ"],["入乡随俗","Rù xiāng suí sú","Nhập gia tùy tục.","Thành ngữ"],["事半功倍","Shì bàn gōng bèi","Công ít mà hiệu quả gấp đôi.","Mạnh Tử"],["半途而废","Bàn tú ér fèi","Bỏ dở giữa chừng.","Lễ ký"],["集思广益","Jí sī guǎng yì","Tập hợp ý kiến để được nhiều lợi ích.","Tam quốc chí"],["百闻不如一见","Bǎi wén bùrú yí jiàn","Trăm nghe không bằng một thấy.","Hán thư"],["塞翁失马","Sài wēng shī mǎ","Tái ông mất ngựa – họa phúc khó lường.","Hoài Nam Tử"],["滴水穿石","Dī shuǐ chuān shí","Nước nhỏ thủng đá – kiên trì ắt thành.","Thành ngữ"]]]];
+const QALL=QUOTES.flatMap(([c,l])=>l.map(q=>[...q,c]));
+function quoteOfDay(){const d=new Date(),k=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return QALL[(k+(V.qoff||0))%QALL.length]}
+function quoteCard(q,big){return `<div style="padding:12px 0;border-top:1px dashed var(--line)"><div class="row"><div class="hanzi" style="font-size:${big?26:21}px;flex:1;min-width:200px">${q[0]}</div><button class="icon" style="width:38px;height:38px" data-t="${q[0]}" onclick="speak(this.dataset.t)">🔊</button></div>
+  <div style="color:var(--red);font-size:15px;margin-top:2px">${q[1]}</div><div style="margin-top:2px">${q[2]}</div><div class="muted" style="font-size:13px;margin-top:2px">— ${q[3]}</div></div>`}
+function setQ(c){V.qcat=c;render()}
+function pQuotes(){
+  const c=V.qcat===undefined?-1:V.qcat,list=c<0?QALL:QUOTES[c][1].map(q=>[...q,QUOTES[c][0]]);
+  return `<h2>Châm ngôn &amp; tục ngữ Trung Quốc</h2>
+  <div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn ${c<0?'':'ghost'}" onclick="setQ(-1)">Tất cả (${QALL.length})</button>${QUOTES.map(([n,l],i)=>`<button class="btn ${c===i?'':'ghost'}" onclick="setQ(${i})">${n} (${l.length})</button>`).join('')}</div>
+  <div class="card">${list.map(q=>quoteCard(q)).join('')}</div>`;
+}
+function settingsCard(){return `<div class="card" style="margin-top:14px"><h3>Cài đặt</h3>
     <div class="row"><label>Ngày bắt đầu lộ trình: <input type="date" id="sd" value="${S.start||today()}"></label>
     <button class="btn ghost" onclick="startPlan(true)">Đổi ngày bắt đầu</button>
-    <span class="sp"></span><button class="btn ghost" onclick="resetAll()">Xóa toàn bộ dữ liệu</button></div></div>`;
-}
-function calMove(n){V.calM+=n;if(V.calM<0){V.calM=11;V.calY--}if(V.calM>11){V.calM=0;V.calY++}render()}
+    <span class="sp"></span><button class="btn ghost" onclick="resetAll()">Xóa toàn bộ dữ liệu</button></div></div>`}
 
 /* ---- Hành động ---- */
 function startPlan(change){
   const v=document.getElementById('sd').value;if(!v)return;
   S.start=v;save();toast(change?'Đã đổi ngày bắt đầu':'Bắt đầu lộ trình!');render();
 }
-function doCheckin(){
-  S.checkins[today()]=true;save();toast(`Điểm danh thành công! Chuỗi ${streak()} ngày 🔥`);render();
-}
 function openLesson(i,p){go('lesson',{lesson:i,part:p,card:0,flip:false,quiz:null,lv:LESSONS[i].lv,sub:'w',tmode:'read',shown:{}})}
 function toggleKnown(h){if(S.known[h])delete S.known[h];else S.known[h]=1;save();render()}
-function complete(li,p){S.done[li+'-'+p]=true;save();toast('Hoàn thành! Nhớ điểm danh hôm nay nhé ✓');render()}
-function resetAll(){if(confirm('Xóa toàn bộ tiến độ và điểm danh?')){S={start:null,checkins:{},done:{},known:{}};save();go('home')}}
+function complete(li,p){S.done[li+'-'+p]=true;save();toast('Hoàn thành! ✓');render()}
+function resetAll(){if(confirm('Xóa toàn bộ tiến độ?')){S={start:null,checkins:{},done:{},known:{}};save();go('home')}}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
