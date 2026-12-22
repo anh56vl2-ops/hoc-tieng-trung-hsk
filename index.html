@@ -494,7 +494,7 @@ function pHome(){
     return `<div class="card" style="text-align:center;padding:36px 20px">
       <div class="big hanzi" style="color:var(--red)">学汉语</div>
       <h2 style="margin-top:12px">Lộ trình HSK 1 → 5 trong ${TOTAL_DAYS} ngày</h2>
-      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới & bài khóa (luyện đọc, luyện nghe) &nbsp;·&nbsp; <b>Ngày 2</b> luyện tập từ vựng & đọc hiểu.<br>Cuối mỗi cấp HSK có <b>bài kiểm tra</b>: dưới ${PASS}% thì phải học lại cấp đó.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
+      <p class="muted">${LESSONS.length} bài · mỗi bài học trong 2 ngày:<br><b>Ngày 1</b> học từ mới & bài khóa (luyện đọc, luyện nghe), kiểm tra từ vựng phải đúng 100% &nbsp;·&nbsp; <b>Ngày 2</b> luyện tập từ vựng & đọc hiểu.<br>Cuối mỗi cấp HSK có <b>bài kiểm tra</b>: dưới ${PASS}% thì phải học lại cấp đó.<br>Mỗi ngày điểm danh để giữ chuỗi học liên tục.</p>
       <div class="row" style="justify-content:center;margin-top:16px">
         <label>Ngày bắt đầu: <input type="date" id="sd" value="${today()}"></label>
         <button class="btn" onclick="startPlan()">Bắt đầu học</button>
@@ -516,7 +516,7 @@ function pHome(){
     const {lesson,part}=dayInfo(d),L=LESSONS[lesson];
     todayCard=`<div class="row"><span class="tag red">Ngày ${d}/${tot}</span><span class="tag" style="background:${LV_COLORS[L.lv]};color:#fff">HSK ${L.lv}</span><span class="tag">Bài ${L.n}</span></div>
       <h3 style="margin-top:10px;font-size:22px">${L.title}</h3>
-      <p class="muted" style="margin:0 0 12px">${part===0?'Hôm nay: học từ mới ('+L.words.length+' từ) và bài khóa':'Hôm nay: luyện tập từ vựng & đọc hiểu'}</p>
+      <p class="muted" style="margin:0 0 12px">${part===0?'Hôm nay: học từ mới ('+L.words.length+' từ), bài khóa và kiểm tra từ vựng':'Hôm nay: luyện tập từ vựng & đọc hiểu'}</p>
       <div class="row">${L.words.slice(0,6).map(w=>`<span class="hanzi" style="font-size:22px">${w.h}</span>`).join(' ')}</div>
       <div class="row" style="margin-top:14px"><button class="btn" onclick="openLesson(${lesson},${part})">${isDone(lesson,part)?'Học lại':'Học ngay'} →</button>
       ${isDone(lesson,part)?'<span class="tag green">Đã hoàn thành</span>':''}</div>`;
@@ -623,8 +623,8 @@ function pLesson(){
     <div class="tabs"><button class="${V.part===0?'on':''}" onclick="go('lesson',{part:0,quiz:null})">Ngày ${dayOf(V.lesson,0)} · Từ mới & bài khóa ${isDone(V.lesson,0)?'✓':''}</button>
     <button class="${V.part===1?'on':''}" onclick="go('lesson',{part:1,quiz:null})">Ngày ${dayOf(V.lesson,1)} · Luyện tập ${isDone(V.lesson,1)?'✓':''}</button></div>`;
   if(V.part===1)return head+quizHTML(L);
-  const sub=`<div class="tabs"><button class="${V.sub==='w'?'on':''}" onclick="stopPlay();V.sub='w';render()">📇 Từ mới (${L.words.length})</button><button class="${V.sub==='t'?'on':''}" onclick="stopPlay();V.sub='t';render()">📖 Bài khóa</button></div>`;
-  return head+sub+(V.sub==='t'?textHTML(L):learnHTML(L));
+  const sub=`<div class="tabs"><button class="${V.sub==='w'?'on':''}" onclick="stopPlay();V.sub='w';render()">📇 Từ mới (${L.words.length})</button><button class="${V.sub==='t'?'on':''}" onclick="stopPlay();V.sub='t';render()">📖 Bài khóa</button><button class="${V.sub==='k'?'on':''}" onclick="stopPlay();V.sub='k';V.quiz=null;render()">✅ Kiểm tra từ vựng ${isDone(V.lesson,0)?'✓':''}</button></div>`;
+  return head+sub+(V.sub==='t'?textHTML(L):V.sub==='k'?vtestHTML(L):learnHTML(L));
 }
 function learnHTML(L){
   const w=L.words[V.card],last=V.card===L.words.length-1;
@@ -643,6 +643,30 @@ function learnHTML(L){
   </div>
   <div class="card"><h3>Danh sách từ</h3><table>${L.words.map(x=>`<tr><td class="h hanzi">${x.h}</td><td class="p">${x.p}</td><td>${x.v}</td><td style="width:44px"><button class="icon" onclick="speak('${x.h}')">🔊</button></td></tr>`).join('')}</table>
   <div class="row" style="margin-top:16px"><button class="btn" onclick="V.sub='t';render();scrollTo(0,0)">Học bài khóa →</button>${isDone(V.lesson,0)?'<span class="tag green">Đã hoàn thành ngày học này</span>':''}</div></div>`;
+}
+/* ---- Kiểm tra từ vựng cuối bài: phải đúng 100% ---- */
+function makeVT(L){
+  const all=LESSONS.filter(x=>x.lv===L.lv).flatMap(x=>x.words);
+  return {vt:true,qs:shuffle(L.words).map((w,i)=>({w,type:i%3,opts:shuffle([w,...shuffle(all.filter(x=>x.h!==w.h)).slice(0,3)])})),i:0,score:0,answered:null,wrong:[]};
+}
+function vtestHTML(L){
+  const done=isDone(V.lesson,0),Q=V.quiz&&V.quiz.vt?V.quiz:null;
+  if(!Q){
+    return `<div class="card" style="text-align:center;padding:28px"><div style="font-size:44px">✅</div><h3>Kiểm tra từ vựng Bài ${L.n}</h3>
+      <p class="muted">Kiểm tra <b>toàn bộ ${L.words.length} từ</b> của bài, mỗi từ một câu (chọn nghĩa, chọn chữ Hán hoặc nghe rồi chọn).<br>Phải đúng <b>100%</b> mới hoàn thành bài học. Sai một từ là phải ôn lại và làm lại.</p>
+      ${done?'<p><span class="tag green">Đã đạt 100%</span></p>':''}
+      <button class="btn" onclick="V.quiz=makeVT(LESSONS[V.lesson]);render()">${done?'Làm lại':'Bắt đầu kiểm tra'}</button></div>`;
+  }
+  if(Q.i>=Q.qs.length){
+    const n=Q.qs.length,ok=Q.score===n;
+    if(ok&&!Q.saved){Q.saved=true;S.done[V.lesson+'-0']=true;L.words.forEach(w=>S.known[w.h]=1);save()}
+    return `<div class="card" style="text-align:center;padding:28px"><div style="font-size:48px">${ok?'🎉':'📚'}</div>
+      <h3>${Q.score}/${n} từ đúng (${Math.round(Q.score/n*100)}%)</h3>
+      <p class="muted">${ok?'Bạn đã thuộc 100% từ vựng. Bài học đã hoàn thành ngày học từ mới!':'Chưa đạt 100%. Bạn cần ôn lại các từ sai dưới đây rồi làm lại bài kiểm tra.'}</p>
+      ${ok?'':`<table style="text-align:left;margin:10px 0">${Q.wrong.map(x=>`<tr><td class="h hanzi">${x.h}</td><td class="p">${x.p}</td><td>${x.v}</td><td style="width:44px"><button class="icon" onclick="speak('${x.h}')">🔊</button></td></tr>`).join('')}</table>`}
+      <div class="row" style="justify-content:center">${ok?`<button class="btn" onclick="go('lesson',{part:1,quiz:null})">Sang Luyện tập →</button>`:`<button class="btn" onclick="V.quiz=makeVT(LESSONS[V.lesson]);render()">Làm lại bài kiểm tra</button><button class="btn ghost" onclick="V.sub='w';V.card=0;V.flip=false;V.quiz=null;render()">Ôn lại từ mới</button>`}</div></div>`;
+  }
+  return questionHTML(Q);
 }
 function rubyHTML(zh,py){
   const p=py.split(' ');let o='';[...zh].forEach((c,i)=>{const y=p[i];o+=`<span class="w"><span class="p">${(y&&y!=='_')?y:''}</span>${c}</span>`});return o;
@@ -672,7 +696,7 @@ function textHTML(L){
   </div>
   <div class="card"><h3>Câu hỏi đọc hiểu</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Ngày ${dayOf(V.lesson,1)} (Luyện tập) sẽ có ${T.q.length} câu hỏi về bài khóa này:</p>
     <ol style="margin:0;padding-left:22px">${T.q.map(q=>`<li class="hanzi" style="font-size:18px">${q[0]}</li>`).join('')}</ol>
-    <div class="row" style="margin-top:16px">${isDone(V.lesson,0)?'<span class="tag green">Đã hoàn thành ngày học này</span>':`<button class="btn green" onclick="stopPlay();complete(${V.lesson},0)">Hoàn thành ngày học</button>`}
+    <div class="row" style="margin-top:16px">${isDone(V.lesson,0)?'<span class="tag green">Đã hoàn thành ngày học này</span>':`<button class="btn green" onclick="stopPlay();V.sub='k';V.quiz=null;render();scrollTo(0,0)">Làm bài kiểm tra từ vựng →</button>`}
     <button class="btn ghost" onclick="go('lesson',{part:1,quiz:null})">Sang Luyện tập →</button></div></div>`;
 }
 function T_reveal(){const T=LESSONS[V.lesson].text,all=Object.values(V.shown).filter(x=>x===1).length===T.l.length;V.shown={};if(!all)T.l.forEach((_,i)=>V.shown[i]=1);render()}
@@ -746,7 +770,7 @@ function answer(k){
   const Q=V.quiz,q=Q.qs[Q.i];if(Q.answered!==null)return;
   Q.answered=k;
   if(q.type===3){if(q.opts[k].ok)Q.score++;render();return}
-  if(q.opts[k].h===q.w.h)Q.score++;
+  if(q.opts[k].h===q.w.h)Q.score++;else if(Q.wrong)Q.wrong.push(q.w);
   render();speak(q.w.h);
 }
 
