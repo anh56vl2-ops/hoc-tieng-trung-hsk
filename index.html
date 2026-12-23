@@ -360,13 +360,31 @@ const doneCount=()=>Object.keys(S.done).length;
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function speak(t){
   if(!('speechSynthesis' in window))return toast('Trình duyệt không hỗ trợ phát âm');
-  speechSynthesis.cancel();PLAY.on=false;sayOne(t,.8);
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();PLAY.on=false;sayOne(t,.8);
 }
 function sayOne(t,rate,done){
   const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate||S.tx.rate;
-  const v=speechSynthesis.getVoices().find(v=>/zh/i.test(v.lang));if(v)u.voice=v;
+  const v=pickVoice();if(v)u.voice=v;
   if(done){u.onend=done;u.onerror=done}
   speechSynthesis.speak(u);
+}
+/* nạp trước giọng đọc + 'khởi động' bộ phát âm để lần bấm 🔊 đầu tiên không bị trễ */
+let ZHV=null;
+function pickVoice(){
+  if(ZHV)return ZHV;
+  const vs=speechSynthesis.getVoices();
+  ZHV=vs.find(v=>/zh[-_]CN/i.test(v.lang)&&/online|natural|xiaoxiao|yunxi|google/i.test(v.name))||vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/zh/i.test(v.lang))||null;
+  return ZHV;
+}
+let WARM=false;
+function warmTTS(){
+  if(WARM||!('speechSynthesis' in window))return;WARM=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.lang='zh-CN';u.volume=0;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{ZHV=null;pickVoice()});
+  ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,warmTTS,{once:true,passive:true,capture:true}));
 }
 /* ---- phát bài khóa ---- */
 const PLAY={on:false,i:-1,tok:0};
